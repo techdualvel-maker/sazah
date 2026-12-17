@@ -1,0 +1,139 @@
+[
+  {
+    "slug": "adult-bracelets",
+    "name": "Adult Bracelets",
+    "category": "jewellery",
+    "type": "Adult Bracelets",
+    "summary": "Subtle statement pieces for everyday elegance.",
+    "description": "",
+    "details": [],
+    "image": "",
+    "imageAlt": "",
+    "tone": "gold",
+    "featured": true
+  },
+  {
+    "slug": "kids-bracelets",
+    "name": "Kids Bracelets",
+    "category": "jewellery",
+    "type": "Kids Bracelets",
+    "summary": "Charming little accents for younger styles.",
+    "description": "",
+    "details": [],
+    "image": "",
+    "imageAlt": "",
+    "tone": "rose",
+    "featured": false
+  },
+  {
+    "slug": "neck-pieces",
+    "name": "Neck Pieces",
+    "category": "jewellery",
+    "type": "Neck Pieces",
+    "summary": "Delicate details that bring a look together.",
+    "description": "",
+    "details": [],
+    "image": "",
+    "imageAlt": "",
+    "tone": "midnight",
+    "featured": false
+  },
+  {
+    "slug": "chiffon-hijabs",
+    "name": "Chiffon Hijabs",
+    "category": "hijabs",
+    "type": "Chiffon",
+    "summary": "Light, flowing and graceful.",
+    "description": "",
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Chiffon"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "ivory",
+    "featured": true
+  },
+  {
+    "slug": "crushed-hijabs",
+    "name": "Crushed Hijabs",
+    "category": "hijabs",
+    "type": "Crushed",
+    "summary": "Textured styles with a distinctive finish.",
+    "description": "",
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Crushed"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "burgundy",
+    "featured": false
+  },
+  {
+    "slug": "malaysian-cotton-hijabs",
+    "name": "Malaysian Cotton Hijabs",
+    "category": "hijabs",
+    "type": "Malaysian Cotton",
+    "summary": "Versatile styles for everyday dressing.",
+    "description": "",
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Malaysian Cotton"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "charcoal",
+    "featured": false
+  },
+  {
+    "slug": "malaysian-chiffon-hijabs",
+    "name": "Malaysian Chiffon Hijabs",
+    "category": "hijabs",
+    "type": "Malaysian Chiffon",
+    "summary": "Soft drapes with an elegant finish.",
+    "description": "",
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Malaysian Chiffon"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "rose",
+    "featured": false
+  },
+  {
+    "slug": "hijab-accessories",
+    "name": "Hijab Accessories",
+    "category": "accessories",
+    "type": "Hijab Accessories",
+    "summary": "Practical and graceful finishing touches.",
+    "description": "",
+    "details": [],
+    "image": "",
+    "imageAlt": "",
+    "tone": "midnight",
+    "featured": true
+  },
+  {
+    "slug": "everyday-accessories",
+    "name": "Everyday Accessories",
+    "category": "accessories",
+    "type": "Everyday Accessories",
+    "summary": "Versatile details to complement your personal style.",
+    "description": "",
+    "details": [],
+    "image": "",
+    "imageAlt": "",
+    "tone": "gold",
+    "featured": false
+  }
+]

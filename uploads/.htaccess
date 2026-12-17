@@ -1,0 +1,5 @@
+# Pictures only. Nothing in this folder may run.
+<FilesMatch "(?i)\.(php|phtml|phar|phps|cgi|pl|py|sh|html?|svg|js)(\.|$)">
+  Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI

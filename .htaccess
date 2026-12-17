@@ -1,0 +1,30 @@
+# Apache / PHP hosting for the SAZAH website.
+DirectoryIndex app.php index.html
+Options -Indexes
+
+# Never serve settings, database files or hidden files.
+<FilesMatch "(^\.|\.sql$|^seed\.json$|^config.*\.php$|\.log$)">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Everything under /api goes to one door, so no other file there can be opened.
+  RewriteCond %{REQUEST_URI} !^/api/index\.php$
+  RewriteRule ^api(/|$) api/index.php [L]
+  RewriteRule ^tools(/|$) - [F,L]
+
+  # Real files are served as they are; every other address is a page.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+  RewriteRule ^ app.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.(webp|woff2|svg|png|jpg)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
