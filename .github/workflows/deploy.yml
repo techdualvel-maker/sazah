@@ -1,0 +1,54 @@
+# Builds the website on every push to main and puts the finished files on the `deploy` branch.
+# Hostinger (hPanel, Advanced, Git) pulls `deploy` into public_html. Settings and photos live
+# outside public_html (sazah-config.php, sazah-uploads), so a new version never touches them.
+name: Build for Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Put the build on the deploy branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Keep the branch's history, so Hostinger's ordinary `git pull` always works.
+          if git ls-remote --exit-code --heads origin deploy > /dev/null; then
+            git fetch origin deploy
+            git worktree add -B deploy out origin/deploy
+          else
+            git worktree add --orphan -b deploy out
+          fi
+          find out -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist/. out/
+          cd out
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Website build from ${GITHUB_SHA::7}"
+            git push origin deploy
+          fi

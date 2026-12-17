@@ -13,24 +13,30 @@ The logo and the six brand colours are fixed in the code and cannot be changed f
 ## Put it online
 
 The live site is **sazah.in**, on Hostinger. `npm run build` puts the complete website in `dist/`:
-the pages, the admin and the PHP backend. Pushing to GitHub redeploys it if Hostinger is set to build from
-the repository; otherwise upload the contents of `dist/` to `public_html`.
+the pages, the admin and the PHP backend. On every push to `main`, a GitHub Action
+(`.github/workflows/deploy.yml`) runs that build and puts the result on the **`deploy`** branch, which
+Hostinger pulls into `public_html`.
 
+The site must be an ordinary PHP website, not Hostinger's front-end or Node.js app deployment: those only
+serve the built pages, never run PHP, and the admin then says the PHP part is not answering.
 Needs PHP 8.1+ with `pdo_mysql` and `gd` (on by default at Hostinger) and MySQL or MariaDB.
 Vercel and Netlify cannot run the backend.
 
 **One-time setup on the host**
 
-1. In hPanel, create a MySQL database and user (Websites, Manage, Databases, MySQL Databases).
-2. Open File Manager, go **one level above `public_html`**, and create `sazah-config.php` there with the
+1. In hPanel, open the website, Advanced, **Git**. Repository: this one; branch: **`deploy`**; folder:
+   `public_html` (it must be empty the first time). Deploy, then turn on auto-deployment and add the
+   webhook it shows to the GitHub repository (Settings, Webhooks), so each push goes live by itself.
+2. Create a MySQL database and user (Websites, Manage, Databases, MySQL Databases).
+3. Open File Manager, go **one level above `public_html`**, and create `sazah-config.php` there with the
    contents of `api/config.sample.php`, filled in: database details and a `setup_key` (any phrase of 16+
    characters only you know). Kept there, the file cannot be opened from a browser and no deployment
    overwrites it.
-3. Visit `https://sazah.in/admin`, enter the setup key, your name, email and a password. This creates the
+4. Visit `https://sazah.in/admin`, enter the setup key, your name, email and a password. This creates the
    tables, copies in the current website content and makes you the owner.
 
 Uploaded photos are saved in `sazah-uploads`, beside `sazah-config.php`, so redeploying never loses them.
-Until step 2 is done the website still works, showing the approved content built into it; only the
+Until step 3 is done the website still works, showing the approved content built into it; only the
 contact form and admin wait for the database. The same happens if the database is ever unreachable.
 
 **Forgotten password:** run `php tools/reset-password.php email@example.com` in the website folder
