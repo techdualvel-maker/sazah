@@ -12,43 +12,44 @@ The logo and the six brand colours are fixed in the code and cannot be changed f
 
 ## Put it online
 
-Needs ordinary PHP hosting: PHP 8.1 or newer with `pdo_mysql` and `gd` (both usually on), MySQL 5.7+ or MariaDB 10.3+,
-and Apache (most shared hosting, including cPanel and Hostinger). Vercel and Netlify cannot run this backend.
+The live site is **sazah.in**, on Hostinger. `npm run build` puts the complete website in `dist/`:
+the pages, the admin and the PHP backend. Pushing to GitHub redeploys it if Hostinger is set to build from
+the repository; otherwise upload the contents of `dist/` to `public_html`.
 
-1. Build: `npm install`, then `npm run release`. Everything to upload is in the `release/` folder.
-2. In the hosting panel, create a MySQL database and a user with all rights on it.
-3. In `release/api/`, copy `config.sample.php` to `config.php` and fill it in: the database details, a
-   `setup_key` (any phrase of 16+ characters only you know) and the site address.
-4. Upload everything inside `release/`, including the hidden `.htaccess`, to the web root (often `public_html`).
-   Make sure the `uploads` folder can be written to (permissions 755).
-5. Open `https://your-domain/admin`, enter the setup key, your name, email and a password. This creates the
+Needs PHP 8.1+ with `pdo_mysql` and `gd` (on by default at Hostinger) and MySQL or MariaDB.
+Vercel and Netlify cannot run the backend.
+
+**One-time setup on the host**
+
+1. In hPanel, create a MySQL database and user (Websites, Manage, Databases, MySQL Databases).
+2. Open File Manager, go **one level above `public_html`**, and create `sazah-config.php` there with the
+   contents of `api/config.sample.php`, filled in: database details and a `setup_key` (any phrase of 16+
+   characters only you know). Kept there, the file cannot be opened from a browser and no deployment
+   overwrites it.
+3. Visit `https://sazah.in/admin`, enter the setup key, your name, email and a password. This creates the
    tables, copies in the current website content and makes you the owner.
-6. Turn on HTTPS (free in most panels) before signing in for real.
 
-If the database ever stops answering, the website keeps showing the approved content built into it;
-only the contact form and the admin wait for it to come back.
+Uploaded photos are saved in `sazah-uploads`, beside `sazah-config.php`, so redeploying never loses them.
+Until step 2 is done the website still works, showing the approved content built into it; only the
+contact form and admin wait for the database. The same happens if the database is ever unreachable.
 
-**Forgotten password:** run `php tools/reset-password.php email@example.com` on the server (SSH or the
-panel's terminal), or ask another owner to remove and re-add you.
-
-**Updating the site later:** run `npm run release` again and upload the new files. Do not overwrite
-`api/config.php` or the `uploads` folder on the server.
+**Forgotten password:** run `php tools/reset-password.php email@example.com` in the website folder
+(hPanel's SSH terminal), or ask another owner to remove and re-add you.
 
 ## Work on it locally
 
 ```
 npm install
 npm run dev        # the website and admin, on http://localhost:5173
-npm run build      # website only, in dist/
-npm run release    # website + backend, in release/
+npm run build      # the complete website, in dist/
 ```
 
 Node 22.12 or newer. Without PHP running, `npm run dev` shows the built-in content and the admin says it
-cannot reach the backend. To run both, build a release, add `release/api/config.php` pointing at a local
-MySQL, and start PHP beside Vite:
+cannot reach the backend. To run both, put a `sazah-config.php` pointing at a local MySQL in the project
+folder (it is git-ignored), build, and start PHP beside Vite:
 
 ```
-php -S localhost:8080 -t release release/tools/dev-router.php
+php -S localhost:8080 -t dist dist/tools/dev-router.php
 ```
 
 Vite passes `/api` and `/uploads` through to it.
@@ -93,5 +94,5 @@ src/admin/        the admin screens
 src/styles/       base.css holds the six brand colours and type; one file per area
 server/app.php    serves every page with its own title, description and current content
 server/api/       index.php routes to auth, products, content and public; schema.sql; config.sample.php
-tools/            package.mjs builds release/; logo and silk scripts
+tools/            package.mjs adds the backend to dist/; logo and silk scripts
 ```

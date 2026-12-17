@@ -77,7 +77,7 @@ function product_delete(int $id): never
 function discard_photo(string $image): void
 {
     if (preg_match('~^/uploads/\d{4}/[a-f0-9]{24}\.webp$~', $image) && !q('SELECT 1 FROM products WHERE image = ? LIMIT 1', [$image])->fetchColumn()) {
-        @unlink(dirname(__DIR__) . $image);
+        @unlink(uploads_root() . substr($image, strlen('/uploads')));
     }
 }
 
@@ -120,13 +120,14 @@ function upload(): never
     imagesavealpha($out, true);
     imagecopyresampled($out, $picture, 0, 0, 0, 0, $nw, $nh, $w, $h);
 
-    $folder = '/uploads/' . gmdate('Y');
-    $root = dirname(__DIR__);
-    if (!is_dir($root . $folder) && !@mkdir($root . $folder, 0755, true)) {
-        throw new Problem(503, 'The uploads folder cannot be written to. Set its permissions to 755 in your hosting panel.');
+    $year = gmdate('Y');
+    $folder = uploads_root() . "/$year";
+    if (!is_dir($folder) && !@mkdir($folder, 0755, true)) {
+        throw new Problem(503, 'The photos folder could not be created. Set uploads_dir in sazah-config.php to a folder the website can write to.');
     }
-    $path = $folder . '/' . bin2hex(random_bytes(12)) . '.webp';
-    if (!@imagewebp($out, $root . $path, 86)) {
+    $name = bin2hex(random_bytes(12)) . '.webp';
+    $path = "/uploads/$year/$name";
+    if (!@imagewebp($out, "$folder/$name", 86)) {
         throw new Problem(503, 'The photo could not be saved. Check that the uploads folder can be written to.');
     }
     respond(['path' => $path, 'width' => $nw, 'height' => $nh], 201);

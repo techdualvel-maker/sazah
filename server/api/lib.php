@@ -16,13 +16,26 @@ function config(string $key): mixed
 {
     static $config = null;
     if ($config === null) {
-        $file = __DIR__ . '/config.php';
-        if (!is_file($file)) {
-            throw new Problem(503, 'The database is not connected yet. Copy api/config.sample.php to api/config.php and fill it in.');
+        // Best kept one folder above the website (on Hostinger, beside public_html): no browser can
+        // open it there, and a new deployment cannot overwrite it.
+        $file = array_values(array_filter([dirname(__DIR__, 2) . '/sazah-config.php', __DIR__ . '/config.php'], 'is_file'))[0] ?? null;
+        if (!$file) {
+            throw new Problem(503, 'The database is not connected yet. Create sazah-config.php as described in api/config.sample.php.');
         }
         $config = require $file;
     }
     return $config[$key] ?? '';
+}
+
+/** Where uploaded photos are kept: outside the website folder, so a new deployment keeps them. */
+function uploads_root(): string
+{
+    try {
+        $set = (string) config('uploads_dir');
+    } catch (Problem) {
+        $set = '';
+    }
+    return rtrim($set !== '' ? $set : dirname(__DIR__, 2) . '/sazah-uploads', '/\\');
 }
 
 function db(): PDO

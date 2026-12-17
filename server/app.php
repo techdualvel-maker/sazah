@@ -7,6 +7,21 @@ declare(strict_types=1);
 require __DIR__ . '/api/lib.php';
 
 $path = '/' . trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+
+// Uploaded product photos live outside the website folder; hand them out from there.
+if (preg_match('~^/uploads/(\d{4}/[a-f0-9]{24}\.webp)$~', $path, $match)) {
+    $file = uploads_root() . '/' . $match[1];
+    if (!is_file($file)) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: image/webp');
+    header('Content-Length: ' . filesize($file));
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('X-Content-Type-Options: nosniff');
+    readfile($file);
+    exit;
+}
 $site = null;
 try {
     $site = site_data();

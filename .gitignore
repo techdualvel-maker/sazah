@@ -2,6 +2,9 @@ node_modules
 dist
 release
 config.php
+sazah-config.php
+sazah-uploads
 sazah-upload.zip
+php-errors.log
 .env
 .env.local

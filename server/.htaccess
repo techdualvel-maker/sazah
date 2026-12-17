@@ -19,7 +19,6 @@ Options -Indexes
   # Real files are served as they are; every other address is a page.
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
-  RewriteRule ^uploads/ - [R=404,L]
   RewriteRule ^ app.php [L]
 </IfModule>
 

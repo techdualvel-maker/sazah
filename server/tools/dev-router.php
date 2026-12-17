@@ -1,6 +1,6 @@
 <?php
 // Local development only: lets PHP's built-in server follow the same routes as .htaccess.
-//   php -S localhost:8080 -t release release/tools/dev-router.php
+//   php -S localhost:8080 -t dist dist/tools/dev-router.php
 if (PHP_SAPI !== 'cli-server') {
     http_response_code(404);
     exit;
