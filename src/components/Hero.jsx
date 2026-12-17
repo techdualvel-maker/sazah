@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { brand, home } from '../content/site.js'
+import { home } from '../content/site.js'
 import { ButtonLink, TextLink } from './Button.jsx'
 import Logo from './Logo.jsx'
 
@@ -57,10 +57,9 @@ export default function Hero() {
       <div className="hero-body wrap">
         <div className="hero-brand">
           <Logo />
-          <p>{brand.tagline}</p>
         </div>
         <div className="hero-copy">
-          <h1>{home.hero.title}</h1>
+          <h1>{home.hero.title} <span>{home.hero.subtitle}</span></h1>
           <p>{home.hero.text}</p>
           <div className="actions">
             <ButtonLink to="/products">View the products</ButtonLink>

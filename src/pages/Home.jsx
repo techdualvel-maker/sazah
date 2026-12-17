@@ -16,7 +16,7 @@ export default function Home() {
 
   return (
     <>
-      <title>SAZAH | Grace in Every Detail</title>
+      <title>{home.pageTitle}</title>
       <meta name="description" content={home.meta} />
       <Hero />
 
@@ -37,7 +37,7 @@ export default function Home() {
           {home.highlights.items.map((h) => (
             <li key={h.name} className="rise">
               <Icon name={h.icon} size={56} />
-              <h3>{h.name}</h3>
+              <h3><Link to={h.to} viewTransition>{h.name}</Link></h3>
               <p>{h.text}</p>
             </li>
           ))}

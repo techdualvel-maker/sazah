@@ -5,19 +5,22 @@
 .filters button:hover { border-color: var(--gold); }
 .filters button[aria-pressed='true'] { border-color: var(--burgundy); font-weight: 600; }
 
-/* A five-piece rhythm: a pair, then a staggered three. Every image stays 4:5. */
-.shelf { padding-bottom: var(--space); }
-.shelf ul { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(56px, 7vw, 112px) clamp(16px, 2.4vw, 40px); align-items: start; animation: shelf-in .7s var(--ease); }
+/* Each category opens with its name, then a five-piece rhythm: a pair and a staggered three. Images stay 4:5. */
+.shelf { padding-bottom: var(--space); display: grid; gap: clamp(88px, 11vw, 168px); animation: shelf-in .7s var(--ease); }
 @keyframes shelf-in { from { opacity: 0; translate: 0 20px; } }
+.shelf-group > header { display: grid; grid-template-columns: 7fr 5fr; gap: 12px 48px; align-items: end; padding-top: 24px; margin-bottom: clamp(32px, 4vw, 60px); border-top: 1px solid var(--gold); }
+.shelf ul { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(56px, 7vw, 112px) clamp(16px, 2.4vw, 40px); align-items: start; }
 .shelf li { grid-column: span 4; }
 .shelf li:nth-child(5n + 1) { grid-column: 1 / 7; }
 .shelf li:nth-child(5n + 2) { grid-column: 8 / -1; align-self: end; }
 .shelf li:nth-child(5n + 3) { grid-column: 1 / 5; }
-/* A piece left alone on the last row takes the centre. */
-.shelf li:nth-child(5n + 3):last-child { grid-column: 5 / 9; }
 .shelf li:nth-child(5n + 4) { margin-top: clamp(32px, 6vw, 96px); }
-.shelf li:nth-child(10n + 1) .product-image { border-radius: 0 var(--curve) 0 0; }
-.shelf li:nth-child(10n + 6) .product-image { border-radius: var(--curve) 0 0 0; }
+/* Short last rows: one piece takes the centre, two spread out. */
+.shelf li:nth-child(5n + 3):last-child { grid-column: 5 / 9; }
+.shelf li:nth-child(5n + 3):nth-last-child(2) { grid-column: 2 / 6; }
+.shelf li:nth-child(5n + 4):last-child { grid-column: 8 / 12; }
+.shelf-group:nth-child(odd) li:first-child .product-image { border-radius: 0 var(--curve) 0 0; }
+.shelf-group:nth-child(even) li:first-child .product-image { border-radius: var(--curve) 0 0 0; }
 .shelf li > button { display: block; width: 100%; }
 .shelf-text { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: baseline; padding-top: 18px; }
 .shelf-text strong { font: 450 clamp(1.55rem, 2.1vw, 2rem)/1.15 var(--serif); }
@@ -43,11 +46,11 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
 .piece-close { position: sticky; top: 14px; z-index: 1; grid-area: 1 / 1 / span 2 / -1; place-self: start end; margin: 14px; display: grid; place-items: center; width: 48px; height: 48px; background: var(--ivory); }
 
 @media (max-width: 760px) {
-  .shelf-head { grid-template-columns: 1fr; }
+  .shelf-head, .shelf-group > header { grid-template-columns: 1fr; }
   .shelf ul { column-gap: 16px; }
-  .shelf li, .shelf li:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
-  .shelf li:nth-child(3n + 2) { grid-column: 3 / -1; }
-  .shelf li:nth-child(3n + 3) { grid-column: 1 / 11; }
+  .shelf .shelf-group li:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
+  .shelf .shelf-group li:nth-child(3n + 2) { grid-column: 3 / -1; }
+  .shelf .shelf-group li:nth-child(3n + 3) { grid-column: 1 / 11; }
   .piece-inner { grid-template-columns: 1fr; }
   .piece-inner > .product-image { aspect-ratio: 1; max-height: 52dvh; }
   .piece-info { grid-area: 2 / 1; padding-top: 32px; }

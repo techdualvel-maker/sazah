@@ -1,122 +1,49 @@
 [
   {
-    "slug": "piece-one",
-    "name": "Piece One",
-    "category": "Category one",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "slug": "adult-bracelets",
+    "name": "Adult Bracelets",
+    "category": "jewellery",
+    "type": "Adult Bracelets",
+    "summary": "Slim, polished and made to be stacked.",
+    "description": "Wear one for a clean line at the wrist, or layer several for more presence. An effortless way to bring gold-toned warmth to long sleeves and evening abayas.",
     "details": [
       {
-        "label": "Material",
-        "value": ""
+        "label": "Collection",
+        "value": "Jewellery"
       },
       {
-        "label": "Size",
-        "value": ""
+        "label": "Style",
+        "value": "Stacking or solo"
       },
       {
-        "label": "Care",
-        "value": ""
-      }
-    ],
-    "image": "",
-    "imageAlt": "",
-    "tone": "midnight",
-    "featured": true
-  },
-  {
-    "slug": "piece-two",
-    "name": "Piece Two",
-    "category": "Category two",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
-    "details": [
-      {
-        "label": "Material",
-        "value": ""
-      },
-      {
-        "label": "Size",
-        "value": ""
-      },
-      {
-        "label": "Care",
-        "value": ""
-      }
-    ],
-    "image": "",
-    "imageAlt": "",
-    "tone": "ivory",
-    "featured": true
-  },
-  {
-    "slug": "piece-three",
-    "name": "Piece Three",
-    "category": "Category three",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
-    "details": [
-      {
-        "label": "Material",
-        "value": ""
-      },
-      {
-        "label": "Size",
-        "value": ""
-      },
-      {
-        "label": "Care",
-        "value": ""
-      }
-    ],
-    "image": "",
-    "imageAlt": "",
-    "tone": "burgundy",
-    "featured": true
-  },
-  {
-    "slug": "piece-four",
-    "name": "Piece Four",
-    "category": "Category one",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
-    "details": [
-      {
-        "label": "Material",
-        "value": ""
-      },
-      {
-        "label": "Size",
-        "value": ""
-      },
-      {
-        "label": "Care",
-        "value": ""
+        "label": "Gift idea",
+        "value": "Eid, birthdays, anniversaries"
       }
     ],
     "image": "",
     "imageAlt": "",
     "tone": "gold",
-    "featured": false
+    "featured": true
   },
   {
-    "slug": "piece-five",
-    "name": "Piece Five",
-    "category": "Category two",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "slug": "kids-bracelets",
+    "name": "Kids Bracelets",
+    "category": "jewellery",
+    "type": "Kids Bracelets",
+    "summary": "Sweet, simple designs for smaller wrists.",
+    "description": "A first bracelet should be light and full of charm. These child-sized styles suit family gatherings, school celebrations and matching moments with mum.",
     "details": [
       {
-        "label": "Material",
-        "value": ""
+        "label": "Collection",
+        "value": "Jewellery"
       },
       {
-        "label": "Size",
-        "value": ""
+        "label": "Style",
+        "value": "Child sizes"
       },
       {
-        "label": "Care",
-        "value": ""
+        "label": "Gift idea",
+        "value": "Eid mornings, name days"
       }
     ],
     "image": "",
@@ -125,23 +52,102 @@
     "featured": false
   },
   {
-    "slug": "piece-six",
-    "name": "Piece Six",
-    "category": "Category three",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "slug": "neck-pieces",
+    "name": "Neck Pieces",
+    "category": "jewellery",
+    "type": "Neck Pieces",
+    "summary": "Necklaces that frame, never overwhelm.",
+    "description": "From a fine chain to a considered pendant, a necklace draws the eye upward and finishes an open collar. Lovely over plain fabric, where its outline can be seen.",
     "details": [
       {
-        "label": "Material",
-        "value": ""
+        "label": "Collection",
+        "value": "Jewellery"
       },
       {
-        "label": "Size",
-        "value": ""
+        "label": "Style",
+        "value": "Chains and pendants"
       },
       {
-        "label": "Care",
-        "value": ""
+        "label": "Pair with",
+        "value": "Solid-colour outfits"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "midnight",
+    "featured": false
+  },
+  {
+    "slug": "chiffon-hijabs",
+    "name": "Chiffon Hijabs",
+    "category": "hijabs",
+    "type": "Chiffon",
+    "summary": "Sheer, floating and endlessly versatile.",
+    "description": "Chiffon is the classic choice for a soft, airy silhouette. It layers well, moves beautifully and dresses up for weddings as readily as it works at a desk.",
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Chiffon"
+      },
+      {
+        "label": "Finish",
+        "value": "Light and fluid"
+      },
+      {
+        "label": "Occasion",
+        "value": "Formal, office, celebrations"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "ivory",
+    "featured": true
+  },
+  {
+    "slug": "crushed-hijabs",
+    "name": "Crushed Hijabs",
+    "category": "hijabs",
+    "type": "Crushed",
+    "summary": "Natural crinkle with relaxed volume.",
+    "description": "The pleated texture is the whole point, so there is little need to iron. Fold it, pack it, wrap it, and the fabric keeps its easy character.",
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Crushed"
+      },
+      {
+        "label": "Finish",
+        "value": "Crinkled texture"
+      },
+      {
+        "label": "Occasion",
+        "value": "Travel, weekends, busy days"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "burgundy",
+    "featured": false
+  },
+  {
+    "slug": "malaysian-cotton-hijabs",
+    "name": "Malaysian Cotton Hijabs",
+    "category": "hijabs",
+    "type": "Malaysian Cotton",
+    "summary": "Breathable comfort for long, warm days.",
+    "description": "A matte cotton scarf that feels familiar from the first wear. It holds its shape without fuss, which makes it a dependable pick for work, study and errands.",
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Malaysian cotton"
+      },
+      {
+        "label": "Finish",
+        "value": "Matte and soft"
+      },
+      {
+        "label": "Occasion",
+        "value": "Everyday"
       }
     ],
     "image": "",
@@ -150,48 +156,76 @@
     "featured": false
   },
   {
-    "slug": "piece-seven",
-    "name": "Piece Seven",
-    "category": "Category one",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "slug": "malaysian-chiffon-hijabs",
+    "name": "Malaysian Chiffon Hijabs",
+    "category": "hijabs",
+    "type": "Malaysian Chiffon",
+    "summary": "Graceful flow with a little more body.",
+    "description": "For anyone who loves a floaty scarf yet wants a fuller drape. Style it loose across the shoulders or pinned close for a tailored outline.",
     "details": [
       {
-        "label": "Material",
-        "value": ""
+        "label": "Fabric",
+        "value": "Malaysian chiffon"
       },
       {
-        "label": "Size",
-        "value": ""
+        "label": "Finish",
+        "value": "Smooth and flowing"
       },
       {
-        "label": "Care",
-        "value": ""
+        "label": "Occasion",
+        "value": "Dinners, events, Friday best"
       }
     ],
     "image": "",
     "imageAlt": "",
-    "tone": "ivory",
+    "tone": "rose",
     "featured": false
   },
   {
-    "slug": "piece-eight",
-    "name": "Piece Eight",
-    "category": "Category two",
-    "summary": "One line that says what this piece is.",
-    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "slug": "hijab-accessories",
+    "name": "Hijab Accessories",
+    "category": "accessories",
+    "type": "Hijab Accessories",
+    "summary": "Pins, magnets and undercaps for a secure wrap.",
+    "description": "Good styling starts underneath. An undercap gives grip, while a pin or magnet fixes each fold exactly where you want it.",
     "details": [
       {
-        "label": "Material",
-        "value": ""
+        "label": "Collection",
+        "value": "Accessories"
       },
       {
-        "label": "Size",
-        "value": ""
+        "label": "Includes",
+        "value": "Pins, magnets, undercaps"
       },
       {
-        "label": "Care",
-        "value": ""
+        "label": "Pair with",
+        "value": "Any hijab fabric"
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "midnight",
+    "featured": true
+  },
+  {
+    "slug": "everyday-accessories",
+    "name": "Everyday Accessories",
+    "category": "accessories",
+    "type": "Everyday Accessories",
+    "summary": "Brooches, scrunchies and thoughtful extras.",
+    "description": "Little additions with a practical side: fasten a brooch to a coat, tie hair back comfortably, or tuck something pretty into a present.",
+    "details": [
+      {
+        "label": "Collection",
+        "value": "Accessories"
+      },
+      {
+        "label": "Includes",
+        "value": "Brooches, scrunchies"
+      },
+      {
+        "label": "Gift idea",
+        "value": "Stocking a gift box"
       }
     ],
     "image": "",

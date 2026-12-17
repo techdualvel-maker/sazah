@@ -3,7 +3,7 @@ import { contact } from '../content/site.js'
 import Icon from './Icon.jsx'
 import ProductImage from './ProductImage.jsx'
 
-export default function ProductDialog({ product, onClose, onStep }) {
+export default function ProductDialog({ product, categoryName, onClose, onStep }) {
   const ref = useRef(null)
   const open = Boolean(product)
 
@@ -24,7 +24,7 @@ export default function ProductDialog({ product, onClose, onStep }) {
           <button className="piece-close" type="button" aria-label="Close" onClick={() => ref.current.close()}><Icon name="close" /></button>
           <ProductImage key={product.slug} product={product} eager />
           <div className="piece-info">
-            <p>{product.category}</p>
+            <p>{categoryName}</p>
             <h2 id="piece-name">{product.name}</h2>
             <p>{product.description}</p>
             <dl>

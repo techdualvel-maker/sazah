@@ -26,6 +26,8 @@ const router = createBrowserRouter([
   },
 ])
 
+document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())
+
 createRoot(document.getElementById('root')).render(
   <StrictMode><RouterProvider router={router} /></StrictMode>,
 )

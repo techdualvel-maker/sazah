@@ -11,10 +11,10 @@
   background: radial-gradient(ellipse 58% 85% at 14% 72%, color-mix(in srgb, var(--ivory) 72%, transparent), transparent);
 }
 .hero-body { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding-block: clamp(32px, 5vh, 64px) clamp(48px, 8vh, 88px); }
-.hero-brand .logo { height: clamp(104px, 17vh, 190px); }
-.hero-brand p { margin-top: 14px; font: 450 clamp(1.25rem, 1.7vw, 1.6rem)/1.2 var(--serif); }
-.hero h1 { font-size: clamp(4.2rem, 13.2vw, 13.5rem); line-height: .84; letter-spacing: -.04em; margin-left: -.04em; }
-.hero-copy > p { max-width: 29em; margin: clamp(24px, 3.4vh, 40px) 0 clamp(24px, 3.4vh, 36px); font-size: clamp(1.0625rem, 1.35vw, 1.3rem); line-height: 1.5; }
+.hero-brand .logo { height: clamp(132px, 25vh, 270px); }
+.hero h1 { --size: clamp(4.2rem, 13.2vw, 13.5rem); font-size: var(--size); line-height: .84; letter-spacing: -.04em; margin-left: -.04em; }
+.hero h1 span { display: block; margin: .9em 0 0 calc(.04 * var(--size)); font-size: clamp(1.5rem, 2.5vw, 2.5rem); line-height: 1.12; letter-spacing: -.01em; }
+.hero-copy > p { max-width: 29em; margin: clamp(12px, 2vh, 22px) 0 clamp(24px, 3.4vh, 36px); font-size: clamp(1.0625rem, 1.35vw, 1.3rem); line-height: 1.5; }
 .hero-hint { position: absolute; right: var(--gutter); bottom: clamp(48px, 8vh, 88px); font-size: .9375rem; line-height: 56px; }
 @media (hover: none), (max-width: 900px) { .hero-hint { display: none; } }
 @media (max-aspect-ratio: 1/1) {
@@ -23,7 +23,7 @@
   .hero::after { background: linear-gradient(transparent 35%, color-mix(in srgb, var(--ivory) 70%, transparent) 70%); }
 }
 
-@media (max-width: 760px) { .hero-body { padding-top: 84px; } .hero-brand .logo { height: 96px; } }
+@media (max-width: 760px) { .hero-body { padding-top: 84px; } .hero-brand .logo { height: 132px; } }
 
 /* Introduction */
 .intro { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 8vw, 136px); align-items: end; padding-block: var(--space); }
@@ -42,6 +42,9 @@
 .highlights li:last-child { border-bottom: 1px solid var(--gold); }
 .highlights li .icon { color: var(--burgundy); }
 .highlights h3 { font-size: clamp(3rem, 8vw, 7.5rem); line-height: .95; letter-spacing: -.03em; }
+
+.highlights h3 a { text-decoration: none; background: linear-gradient(var(--burgundy) 0 0) 0 94% / 0 1px no-repeat; transition: background-size .6s var(--ease); }
+.highlights h3 a:hover { background-size: 100% 1px; }
 
 /* Three distances */
 .closer { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--burgundy) url('/silk/burgundy-wide.webp') center / cover; color: var(--ivory); }

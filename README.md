@@ -13,38 +13,50 @@ npm run preview   # serve dist/ locally
 
 Node 22.12 or newer.
 
-## Add the official brand files
+## Brand files
 
-Put these in `src/assets/brand/` with exactly these names, then rebuild. No code changes.
-
-| File | What it does |
+| File | What it is |
 | --- | --- |
-| `sazah-logo.png` (or .svg, .webp, .jpg) | Replaces every "SAZAH logo file" slot. Shown as supplied; only its display size changes. Transparent background works best. |
-| `silk-background.jpg` (or .png, .webp) | Replaces the silk behind every page. |
-| `islamic-pattern.svg` (or .png, .webp) | Replaces the flat gold pattern on the About page. Must tile. |
+| `brand-source/sazah-logo-original.png` | The official logo exactly as supplied. Never edited. |
+| `src/assets/brand/sazah-logo.webp` | The same artwork on a transparent background (lossless), used across the site. Made by `tools/lift_logo.py`. |
 
-The hero, footer and section images in `public/silk/` were rendered by `tools/render_silk.py` from the
-six brand colours (Python, NumPy, Pillow; only needed to re-render). To use official artwork there,
-save it over the file of the same name.
+If the designer supplies a transparent PNG or SVG, delete `sazah-logo.webp` and save theirs beside it as
+`sazah-logo.png` or `sazah-logo.svg`. Optional files `silk-background.*` and `islamic-pattern.*` in the same
+folder replace the page silk and the flat gold pattern. No code changes needed, just rebuild.
+
+The images in `public/silk/` were rendered by `tools/render_silk.py` from the six brand colours
+(Python, NumPy, Pillow; only needed to re-render).
 
 ## Change the words
 
-All wording is in `src/content/site.js`. Lines marked `PLACEHOLDER` need real information:
-contact details, social links and the brand story. The "Enquire about this piece" button appears
-once `contact.email` is set.
+All wording, page titles and search descriptions are in `src/content/site.js`.
+
+- **Contact details** are blank on purpose. Fill in `contact` and they appear in the footer. The
+  "Enquire about this piece" button appears once `contact.email` is set.
+- **The brand story** on the About page is still draft text, marked `PLACEHOLDER`.
 
 ## Change the products
 
-Edit `public/data/products.json`. The eight entries there are placeholders. Each product:
+Categories and the order of their types are in `products.categories` in `src/content/site.js`.
+The pieces are in `public/data/products.json`. There is one entry per type today; add as many as you like.
 
 | Field | Notes |
 | --- | --- |
 | `slug` | Unique, used in the link `/products?piece=slug` |
-| `name`, `category`, `summary`, `description` | Text. Category filters are built from the list. |
-| `details` | List of `{ "label", "value" }`. An empty value shows "To be added". |
-| `image`, `imageAlt` | Path such as `/products/name.webp`, files in `public/products/`. Shown at 4:5; 1200 x 1500 is a good size. |
+| `category` | `jewellery`, `hijabs` or `accessories` |
+| `type` | A type listed for that category, such as `Chiffon` or `Kids Bracelets` |
+| `name`, `summary`, `description` | Text |
+| `details` | List of `{ "label", "value" }` |
+| `image`, `imageAlt` | Path such as `/products/name.webp`, files in `public/products/`. Shown at 4:5; 1200 x 1500 is a good size. Describe the photo in `imageAlt` for search engines. |
 | `tone` | Silk shown until there is an image: `ivory`, `gold`, `midnight`, `rose`, `burgundy`, `charcoal` |
 | `featured` | `true` shows it on the home page (first three). |
+
+Link straight to a category with `/products?category=hijabs`.
+
+## Search engines
+
+Once the domain is known, add a canonical link, an `og:image` with a full address, and a sitemap.
+Update the title and description in `index.html` if you change the home page ones.
 
 ## Connect the PHP backend
 

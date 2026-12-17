@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import ProductDialog from '../components/ProductDialog.jsx'
 import ProductImage from '../components/ProductImage.jsx'
@@ -6,63 +5,83 @@ import ProductStatus from '../components/ProductStatus.jsx'
 import { products as copy } from '../content/site.js'
 import { useProducts } from '../content/useProducts.js'
 
-const ALL = 'All'
+const { categories } = copy
+const rank = (category, product) => {
+  const at = category.types.indexOf(product.type)
+  return at < 0 ? category.types.length : at
+}
 
 export default function Products() {
   const { items, status, retry } = useProducts()
-  const [category, setCategory] = useState(ALL)
   const [params, setParams] = useSearchParams()
 
-  const categories = [ALL, ...new Set(items.map((p) => p.category).filter(Boolean))]
-  const shown = category === ALL ? items : items.filter((p) => p.category === category)
+  const chosen = categories.find((c) => c.slug === params.get('category')) ?? null
+  const groups = categories
+    .filter((c) => !chosen || c === chosen)
+    .map((c) => ({ ...c, pieces: items.filter((p) => p.category === c.slug).sort((a, b) => rank(c, a) - rank(c, b)) }))
+  const shown = groups.flatMap((g) => g.pieces)
   const current = items.find((p) => p.slug === params.get('piece')) ?? null
 
-  const show = (slug) => setParams(slug ? { piece: slug } : {}, { replace: true, preventScrollReset: true })
+  const update = (key, value) => setParams((before) => {
+    const next = new URLSearchParams(before)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    return next
+  }, { replace: true, preventScrollReset: true })
+
   const step = (by) => {
     const set = shown.includes(current) ? shown : items
-    show(set[(set.indexOf(current) + by + set.length) % set.length].slug)
+    update('piece', set[(set.indexOf(current) + by + set.length) % set.length].slug)
   }
 
   return (
     <>
-      <title>Products | SAZAH</title>
+      <title>{copy.pageTitle}</title>
       <meta name="description" content={copy.meta} />
 
       <section className="shelf-head wrap">
         <h1>{copy.title}</h1>
         <div>
           <p>{copy.text}</p>
-          {categories.length > 2 && (
-            <div className="filters" role="group" aria-label="Filter by category">
-              {categories.map((c) => (
-                <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)}>{c}</button>
-              ))}
-            </div>
-          )}
+          <div className="filters" role="group" aria-label="Filter by category">
+            <button type="button" aria-pressed={!chosen} onClick={() => update('category', null)}>All</button>
+            {categories.map((c) => (
+              <button key={c.slug} type="button" aria-pressed={c === chosen} onClick={() => update('category', c.slug)}>{c.name}</button>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="shelf wrap" aria-label="Products">
-        {status === 'ready' ? (
-          <ul key={category}>
-            {shown.map((p, i) => (
-              <li key={p.slug}>
-                <button type="button" aria-haspopup="dialog" onClick={() => show(p.slug)}>
-                  <ProductImage product={p} eager={i < 2} />
-                  <span className="shelf-text">
-                    <strong>{p.name}</strong>
-                    <span>{p.category}</span>
-                    <span className="shelf-summary">{p.summary}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : <ProductStatus status={status} retry={retry} />}
-        {status === 'ready' && !items.length && <p className="product-status">The first pieces will appear here soon.</p>}
-      </section>
+      {status === 'ready' ? (
+        <div className="shelf wrap" key={chosen?.slug ?? 'all'}>
+          {groups.map((g) => (
+            <section key={g.slug} className="shelf-group" aria-labelledby={`group-${g.slug}`}>
+              <header>
+                <h2 id={`group-${g.slug}`}>{g.name}</h2>
+                <p>{g.text}</p>
+              </header>
+              <ul>
+                {g.pieces.map((p) => (
+                  <li key={p.slug}>
+                    <button type="button" aria-haspopup="dialog" onClick={() => update('piece', p.slug)}>
+                      <ProductImage product={p} />
+                      <span className="shelf-text">
+                        <strong>{p.name}</strong>
+                        {!p.name.includes(p.type) && <span>{p.type}</span>}
+                        <span className="shelf-summary">{p.summary}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {!g.pieces.length && <p>New pieces will appear here soon.</p>}
+            </section>
+          ))}
+        </div>
+      ) : <div className="wrap"><ProductStatus status={status} retry={retry} /></div>}
 
-      <ProductDialog product={current} onClose={() => show(null)} onStep={step} />
+      <ProductDialog product={current} categoryName={categories.find((c) => c.slug === current?.category)?.name}
+        onClose={() => update('piece', null)} onStep={step} />
     </>
   )
 }
