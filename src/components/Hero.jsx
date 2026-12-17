@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { home } from '../content/site.js'
-import { ButtonLink, TextLink } from './Button.jsx'
+import { ButtonLink } from './Button.jsx'
 import Logo from './Logo.jsx'
 
 /** Plain silk, with a soft light that follows the pointer and reveals the gold woven into it. */
 export default function Hero() {
+  const { title, text, primary, secondary } = home.hero
   const root = useRef(null)
 
   useEffect(() => {
@@ -59,15 +60,14 @@ export default function Hero() {
           <Logo />
         </div>
         <div className="hero-copy">
-          <h1>{home.hero.title} <span>{home.hero.subtitle}</span></h1>
-          <p>{home.hero.text}</p>
+          <h1>{title}</h1>
+          <p>{text}</p>
           <div className="actions">
-            <ButtonLink to="/products">View the products</ButtonLink>
-            <TextLink to="/about">Read our story</TextLink>
+            <ButtonLink to={primary.to}>{primary.label}</ButtonLink>
+            <ButtonLink to={secondary.to} quiet>{secondary.label}</ButtonLink>
           </div>
         </div>
       </div>
-      <p className="hero-hint" aria-hidden="true">{home.hero.hint}</p>
     </section>
   )
 }

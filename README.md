@@ -33,7 +33,7 @@ All wording, page titles and search descriptions are in `src/content/site.js`.
 
 - **Contact details** are blank on purpose. Fill in `contact` and they appear in the footer. The
   "Enquire about this piece" button appears once `contact.email` is set.
-- **The brand story** on the About page is still draft text, marked `PLACEHOLDER`.
+- Home, About and Products copy was supplied by SAZAH. Keep it as written unless SAZAH asks.
 
 ## Change the products
 
@@ -45,8 +45,8 @@ The pieces are in `public/data/products.json`. There is one entry per type today
 | `slug` | Unique, used in the link `/products?piece=slug` |
 | `category` | `jewellery`, `hijabs` or `accessories` |
 | `type` | A type listed for that category, such as `Chiffon` or `Kids Bracelets` |
-| `name`, `summary`, `description` | Text |
-| `details` | List of `{ "label", "value" }` |
+| `name`, `summary`, `description` | Text. `summary` shows on the card; `description` is optional and replaces it in the closer view. |
+| `details` | Optional list of `{ "label", "value" }`, such as size or care |
 | `image`, `imageAlt` | Path such as `/products/name.webp`, files in `public/products/`. Shown at 4:5; 1200 x 1500 is a good size. Describe the photo in `imageAlt` for search engines. |
 | `tone` | Silk shown until there is an image: `ivory`, `gold`, `midnight`, `rose`, `burgundy`, `charcoal` |
 | `featured` | `true` shows it on the home page (first three). |
@@ -74,6 +74,9 @@ Loading, empty and error states are already handled in `src/content/useProducts.
 Upload the contents of `dist/` to the web root of an Apache/PHP host. The included `.htaccess`
 sends page routes to the app and leaves `/api` and real files alone. On Nginx use
 `try_files $uri $uri/ /index.html;`. The site expects to live at the root of a domain.
+
+For a preview link, import the repository on Vercel or Netlify with the default Vite settings.
+`vercel.json` and `public/_redirects` already handle page routes there. Neither runs a normal PHP backend.
 
 ## Where things are
 

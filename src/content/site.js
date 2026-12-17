@@ -1,5 +1,5 @@
 // All brand wording lives in this file.
-// Lines marked PLACEHOLDER are waiting for real SAZAH information.
+// The category, About and product copy was supplied by SAZAH; keep it as written.
 
 export const brand = {
   name: 'SAZAH',
@@ -26,100 +26,105 @@ export const contact = {
 
 export const home = {
   pageTitle: 'SAZAH | Hijabs, Jewellery & Modest Accessories',
-  meta: 'Discover SAZAH: chiffon, crushed and Malaysian cotton hijabs, bracelets for adults and kids, neck pieces and refined accessories for modest style.',
+  meta: 'Discover SAZAH: chiffon, crushed and Malaysian hijabs, graceful bracelets, neck pieces and accessories for modest style and personal expression.',
   hero: {
-    title: 'Look closer.',
-    subtitle: 'Hijabs, jewellery and accessories for graceful modest style',
-    text: 'Scarves that fall softly. Bracelets that catch the sun. Small finishing touches you will reach for every morning.',
-    hint: 'Move across the silk',
+    // \u00A0 is a space that never breaks, so the line turns after the comma.
+    title: 'Elegance, in\u00A0your\u00A0own\u00A0way.',
+    text: 'Discover a thoughtful selection of hijabs, jewellery and accessories that bring together modest style and personal expression.',
+    primary: { label: 'Explore Collection', to: '/products' },
+    secondary: { label: 'Discover SAZAH', to: '/about' },
   },
   intro: {
-    title: 'Modest fashion with a quiet signature',
-    text: [
-      'SAZAH brings contemporary design together with the poetry of Arabic ornament. Think fluid fabrics, slender gold lines and tones that sit beautifully beside one another.',
-      'Wear a single piece with everyday clothes, or build a complete outfit for Eid, a wedding or dinner with friends.',
+    title: 'A Style That Feels Like You',
+    text: 'SAZAH celebrates individuality through carefully considered styles, graceful details and versatile everyday pieces.',
+    link: { label: 'Read Our Story', to: '/about' },
+  },
+  categories: {
+    title: 'Explore Your Style',
+    items: [
+      { icon: 'drape', name: 'Hijabs', to: '/products?category=hijabs', link: 'View Hijabs', text: 'Effortless drapes, beautiful textures and versatile styles.' },
+      { icon: 'gem', name: 'Jewellery', to: '/products?category=jewellery', link: 'View Jewellery', text: 'Graceful bracelets and neck pieces for every expression.' },
+      { icon: 'star', name: 'Accessories', to: '/products?category=accessories', link: 'View Accessories', text: 'The little details that complete your look.' },
     ],
   },
   highlights: {
-    title: 'Find your finishing touch',
+    title: 'What Shapes Every Choice',
     items: [
-      { icon: 'line', name: 'Hijabs', to: '/products?category=hijabs', text: 'Airy chiffon, textured crushed fabric, and Malaysian weaves in cotton or chiffon. Choose by feel, then by shade.' },
-      { icon: 'star', name: 'Jewellery', to: '/products?category=jewellery', text: 'Adult bracelets to stack or wear solo, little ones sized for kids, and neck pieces that frame a neckline.' },
-      { icon: 'crescent', name: 'Accessories', to: '/products?category=accessories', text: 'The helpful extras behind a polished drape, from hijab pins to undercaps.' },
+      { icon: 'selection', name: 'Quality-Focused Selection', text: 'Fabric and finish come first.' },
+      { icon: 'detail', name: 'Attention to Detail', text: 'Small touches, closely considered.' },
+      { icon: 'crescent', name: 'Modest Elegance', text: 'Coverage and refinement, in harmony.' },
+      { icon: 'design', name: 'Thoughtful Design', text: 'Made to be worn, paired and enjoyed.' },
     ],
   },
-  closer: {
-    title: 'From first glance to fine detail',
-    steps: [
-      { name: 'Across the room', text: 'Colour speaks first: blush, ivory, midnight, moving as you do.' },
-      { name: 'Within reach', text: 'Texture comes forward. A crinkle, a weave, the glint of a clasp.' },
-      { name: 'In your hands', text: 'Now the precision shows, where each thread and link meets the next.' },
+  featured: {
+    title: 'Made to Complement',
+    text: 'Discover pieces that blend naturally into your everyday style.',
+    link: { label: 'Browse All Pieces', to: '/products' },
+  },
+  // The six approved brand colours, by name.
+  cta: {
+    title: 'Find Your Style',
+    button: { label: 'Explore All Collections', to: '/products' },
+    tones: [
+      { tone: 'ivory', name: 'Warm Ivory' },
+      { tone: 'gold', name: 'Champagne Gold' },
+      { tone: 'rose', name: 'Muted Rose' },
+      { tone: 'burgundy', name: 'Soft Burgundy Red' },
+      { tone: 'midnight', name: 'Midnight Blue' },
+      { tone: 'charcoal', name: 'Soft Charcoal' },
     ],
   },
-  featured: { title: 'Begin with these', text: 'One choice from every collection, whether you are buying a gift or treating yourself.' },
-  colours: {
-    title: 'Six shades, endless pairings',
-    text: 'Our palette is made for layering, so a scarf and its jewellery always feel like they belong together.',
-    items: [
-      { tone: 'ivory', name: 'Warm Ivory', text: 'A gentle neutral that flatters every outfit.' },
-      { tone: 'gold', name: 'Champagne Gold', text: 'Subtle shimmer for day, glow for evening.' },
-      { tone: 'rose', name: 'Muted Rose', text: 'Romantic, understated and easy to love.' },
-      { tone: 'burgundy', name: 'Soft Burgundy Red', text: 'Rich warmth for celebrations.' },
-      { tone: 'midnight', name: 'Midnight Blue', text: 'Deep, composed and quietly dramatic.' },
-      { tone: 'charcoal', name: 'Soft Charcoal', text: 'A kinder alternative to black.' },
-    ],
-  },
-  philosophy: {
-    text: 'Elegance lives in small decisions: how a scarf drapes, where a chain rests, which pin holds it all in place.',
+  closing: {
+    title: 'Grace in Every Detail.',
+    text: 'Explore the SAZAH experience.',
+    button: { label: 'Our Philosophy', to: '/about#philosophy' },
   },
 }
 
 export const about = {
-  meta: 'The story, identity and values behind SAZAH.',
-  title: 'Made by people who look twice',
-  lead: 'SAZAH has a simple preference: for the thing that is quietly right over the thing that is quickly noticed.',
-  // PLACEHOLDER: replace with the true story of how SAZAH began, then clear `note`.
+  pageTitle: 'About SAZAH | Modest Fashion, Personally Expressed',
+  meta: 'Meet SAZAH: how our modest fashion brand began, the meaning of the crescent, stars and tiny VEL in our logo, and the values behind each choice.',
+  title: 'An Identity of Its Own.',
+  lead: 'SAZAH is built around a simple belief: personal style deserves thoughtful expression. We bring together modest fashion and distinctive details with a contemporary sense of elegance.',
   story: {
-    title: 'Where it begins',
-    text: [
-      'This is where the SAZAH story will be told in the founder’s own words: who started it, what they were looking for, and the moment it became a name.',
-      'Two or three short paragraphs are enough. The most personal details will do the most work.',
-    ],
-    note: 'Draft text, ready for your story',
+    label: 'Our Beginning',
+    title: 'A Thought, Beautifully Realised.',
+    text: 'SAZAH began with an appreciation for modest fashion, individuality and the beauty of thoughtful design. What started as an idea has become a space for styles that feel personal, graceful and timeless.',
   },
   mark: {
-    title: 'What the mark carries',
+    title: 'The Story Behind Our Mark',
     items: [
-      { icon: 'crescent', name: 'The crescent', text: 'A beginning. The thinnest light of the month, and the one people look up for.' },
-      { icon: 'star', name: 'The stars', text: 'Points of precision. Small, exact, and placed with care.' },
-      { icon: 'line', name: 'The tiny VEL', text: 'Movement held still, the way a brushstroke remembers the hand.' },
+      { icon: 'crescent', name: 'The Crescent', text: 'Represents new beginnings, quiet hope and the beauty of becoming.' },
+      { icon: 'star', name: 'The Stars', text: 'Symbolise individuality, little moments of light and the details that make every identity special.' },
+      { icon: 'vel', name: 'The Tiny VEL', text: 'Represents continuity and movement, completing our identity with a distinctive signature.' },
     ],
   },
   philosophy: {
-    title: 'Grace is not decoration. It is how a thing is done.',
-    text: 'It shows in the proportion of an edge, the patience of a finish, and in knowing when to stop. Our design is contemporary, and our sense of ornament comes from Arabic geometry, where beauty and order are the same idea.',
+    label: 'Our Philosophy',
+    title: 'Beauty Lies in the Details.',
+    text: 'We believe elegance is never about excess. It is about balance, meaningful choices and the confidence to express yourself with simplicity.',
   },
   values: {
-    title: 'What we hold to',
+    title: 'Our Values',
     items: [
-      { name: 'Care', text: 'We give the inside of a thing the same attention as the outside.' },
-      { name: 'Quiet confidence', text: 'We would rather be remembered than noticed.' },
-      { name: 'Individuality', text: 'Elegance is personal. We leave room for yours.' },
-      { name: 'Respect for tradition', text: 'We borrow from Arabic art with a light hand and a lot of regard.' },
+      { name: 'Care', text: 'Thoughtfulness in every choice.' },
+      { name: 'Quiet Confidence', text: 'Elegance without excess.' },
+      { name: 'Individuality', text: 'Style that reflects you.' },
+      { name: 'Respect for Tradition', text: 'Heritage expressed through a contemporary perspective.' },
     ],
   },
-  closing: { title: 'The rest is better seen', link: 'View the products' },
+  closing: { title: 'Discover What Makes SAZAH.', button: { label: 'Explore Our Products', to: '/products' } },
 }
 
 export const products = {
-  pageTitle: 'Hijabs, Bracelets & Accessories | SAZAH',
-  meta: 'Browse the SAZAH collection: adult and kids bracelets, neck pieces, chiffon, crushed and Malaysian hijabs, plus pins, undercaps and everyday extras.',
-  title: 'The collection',
-  text: 'Explore jewellery, hijabs and accessories, then open any piece for a closer view.',
+  pageTitle: 'Hijabs, Bracelets & Neck Pieces | SAZAH Collections',
+  meta: 'Browse SAZAH jewellery, hijabs and accessories: adult and kids bracelets, neck pieces, chiffon, crushed, Malaysian cotton and Malaysian chiffon hijabs.',
+  title: 'Curated for Your Style.',
+  text: 'Explore our collections of jewellery, hijabs and accessories, thoughtfully presented for everyday modest styling.',
   // Order here is the order on the page. Each `types` entry matches `type` in products.json.
   categories: [
-    { slug: 'jewellery', name: 'Jewellery', types: ['Adult Bracelets', 'Kids Bracelets', 'Neck Pieces'], text: 'Delicate enough for daily wear, special enough to give.' },
-    { slug: 'hijabs', name: 'Hijabs', types: ['Chiffon', 'Crushed', 'Malaysian Cotton', 'Malaysian Chiffon'], text: 'Four fabrics, each with its own weight, texture and way of falling.' },
-    { slug: 'accessories', name: 'Accessories', types: ['Hijab Accessories', 'Everyday Accessories'], text: 'Useful companions that keep a look neat from morning to night.' },
+    { slug: 'jewellery', name: 'Jewellery', types: ['Adult Bracelets', 'Kids Bracelets', 'Neck Pieces'], text: 'Elegant little expressions that add character to your style.' },
+    { slug: 'hijabs', name: 'Hijabs', types: ['Chiffon', 'Crushed', 'Malaysian Cotton', 'Malaysian Chiffon'], text: 'Discover different fabrics, textures and expressions of modest style.' },
+    { slug: 'accessories', name: 'Accessories', types: ['Hijab Accessories', 'Everyday Accessories'], text: 'Thoughtful additions for a beautifully finished look.' },
   ],
 }

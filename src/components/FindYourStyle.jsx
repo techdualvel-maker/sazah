@@ -1,22 +1,23 @@
 import { useState } from 'react'
 import { home } from '../content/site.js'
+import { ButtonLink } from './Button.jsx'
 
-/** The six brand colours as hanging silk. One opens at a time. */
-export default function Colours() {
+/** Mid-page call to action, above the six brand colours as hanging silk. One opens at a time. */
+export default function FindYourStyle() {
+  const { title, button, tones } = home.cta
   const [open, setOpen] = useState(2)
-  const { title, text, items } = home.colours
   return (
-    <section className="colours">
-      <div className="colours-head wrap">
+    <section className="style-cta">
+      <div className="style-cta-head wrap">
         <h2>{title}</h2>
-        <p>{text}</p>
+        <ButtonLink to={button.to}>{button.label}</ButtonLink>
       </div>
       <div className="cloths">
-        {items.map((c, i) => (
+        {tones.map((c, i) => (
           <button key={c.tone} type="button" aria-expanded={i === open} className={`cloth tone-${c.tone}${i === open ? ' is-open' : ''}`}
             onClick={() => setOpen(i)} onFocus={() => setOpen(i)}
             onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(i)}>
-            <span className="cloth-label"><strong>{c.name}</strong><span>{c.text}</span></span>
+            <span className="cloth-label">{c.name}</span>
           </button>
         ))}
       </div>

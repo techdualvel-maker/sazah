@@ -8,7 +8,7 @@ export default function About() {
   const { story, mark, philosophy, values, closing } = about
   return (
     <>
-      <title>About | SAZAH</title>
+      <title>{about.pageTitle}</title>
       <meta name="description" content={about.meta} />
 
       <section className="about-open">
@@ -20,10 +20,12 @@ export default function About() {
       </section>
 
       <section className="story wrap">
-        <h2>{story.title}</h2>
+        <div className="story-head">
+          <p className="label">{story.label}</p>
+          <h2>{story.title}</h2>
+        </div>
         <div className="story-text">
-          {story.text.map((p) => <p key={p}>{p}</p>)}
-          {story.note && <p className="story-note">{story.note}</p>}
+          <p>{story.text}</p>
         </div>
         <img className="story-image" src="/silk/closer-2.webp" alt="" width="1100" height="1375" loading="lazy" />
         <img className="story-detail" src="/silk/swatch-ivory.webp" alt="" width="960" height="1200" loading="lazy" />
@@ -43,9 +45,12 @@ export default function About() {
         </div>
       </section>
 
-      <section className="belief">
+      <section className="belief" id="philosophy">
         <div className="wrap">
-          <h2>{philosophy.title}</h2>
+          <div>
+            <p className="label">{philosophy.label}</p>
+            <h2>{philosophy.title}</h2>
+          </div>
           <p>{philosophy.text}</p>
         </div>
       </section>
@@ -60,7 +65,7 @@ export default function About() {
       <section className="closing wrap">
         <Ornament />
         <h2>{closing.title}</h2>
-        <ButtonLink to="/products">{closing.link}</ButtonLink>
+        <ButtonLink to={closing.button.to}>{closing.button.label}</ButtonLink>
       </section>
     </>
   )

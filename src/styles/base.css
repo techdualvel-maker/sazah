@@ -24,7 +24,7 @@
 html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: color-mix(in srgb, var(--rose) 45%, var(--ivory));
+  background: color-mix(in srgb, var(--rose) 30%, var(--ivory));
   color: var(--charcoal);
   font: 400 1.0625rem/1.65 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -49,7 +49,7 @@ p { max-width: 34em; text-wrap: pretty; }
 .wrap { width: 100%; max-width: calc(1440px + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .icon { flex: none; }
 .ornament { width: min(320px, 70vw); color: var(--gold); }
-.pending { opacity: .72; font-style: italic; }
+.label { font: 450 clamp(1.25rem, 1.6vw, 1.5rem)/1.2 var(--serif); margin-bottom: 14px; }
 
 .button {
   display: inline-flex; align-items: center; justify-content: center;
@@ -61,6 +61,9 @@ p { max-width: 34em; text-wrap: pretty; }
   transition: background .4s, box-shadow .4s var(--ease);
 }
 .button:hover { background: var(--charcoal); box-shadow: inset 0 0 0 0 var(--charcoal), inset 0 0 0 1px var(--gold); }
+/* The outlined partner to the solid button */
+.button.is-outline { background: color-mix(in srgb, var(--ivory) 62%, transparent); color: var(--midnight); box-shadow: inset 0 0 0 1px var(--midnight); }
+.button.is-outline:hover { background: var(--ivory); box-shadow: inset 0 0 0 1px var(--midnight), inset 0 0 0 5px var(--ivory), inset 0 0 0 6px var(--gold); }
 .text-link { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 500; text-decoration: none; }
 .text-link span { border-bottom: 1px solid var(--burgundy); padding-bottom: 3px; }
 .text-link .icon { color: var(--burgundy); transition: transform .5s var(--ease); }

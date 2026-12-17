@@ -25,16 +25,21 @@ def mix(a, b, t):
     return a * (1 - t) + b * t
 
 
-# Shadow -> body -> sheen. Every stop is one brand colour or a blend of two.
+BLUSH = mix(ROSE, IVORY, .62)                    # the body of the official banner silk
+BEIGE = mix(mix(IVORY, GOLD, .42), ROSE, .34)    # its warm folds
+
+# Shadow -> body -> sheen. Brand colours sit at the body stop exactly as approved;
+# everything else is a blend of two of them.
 RAMPS = {
-    'blush': [(0, mix(ROSE, BURGUNDY, .62)), (.3, mix(ROSE, BURGUNDY, .16)), (.55, mix(ROSE, IVORY, .34)), (.8, mix(ROSE, IVORY, .78)), (1, mix(IVORY, '#FFFFFF', .45))],
-    'soft': [(0, mix(ROSE, IVORY, .18)), (.4, mix(ROSE, IVORY, .5)), (.75, mix(ROSE, IVORY, .8)), (1, mix(IVORY, '#FFFFFF', .4))],
-    'ivory': [(0, mix(mix(IVORY, GOLD, .5), ROSE, .5)), (.35, mix(mix(IVORY, GOLD, .16), ROSE, .16)), (.7, rgb(IVORY)), (1, mix(IVORY, '#FFFFFF', .7))],
-    'gold': [(0, mix(GOLD, CHARCOAL, .62)), (.4, mix(GOLD, CHARCOAL, .12)), (.7, mix(GOLD, IVORY, .25)), (1, mix(GOLD, IVORY, .85))],
-    'rose': [(0, mix(ROSE, BURGUNDY, .85)), (.4, mix(ROSE, BURGUNDY, .22)), (.7, mix(ROSE, IVORY, .22)), (1, mix(ROSE, IVORY, .85))],
-    'burgundy': [(0, mix(BURGUNDY, CHARCOAL, .72)), (.4, mix(BURGUNDY, CHARCOAL, .18)), (.7, mix(BURGUNDY, ROSE, .22)), (1, mix(BURGUNDY, ROSE, .9))],
-    'midnight': [(0, mix(MIDNIGHT, CHARCOAL, .8) * .7), (.45, rgb(MIDNIGHT)), (.75, mix(MIDNIGHT, ROSE, .2)), (1, mix(MIDNIGHT, ROSE, .62))],
-    'charcoal': [(0, rgb(CHARCOAL) * .55), (.45, rgb(CHARCOAL)), (.75, mix(CHARCOAL, ROSE, .18)), (1, mix(CHARCOAL, ROSE, .55))],
+    'blush': [(0, mix(BEIGE, ROSE, .55)), (.26, mix(mix(BEIGE, ROSE, .45), BLUSH, .55)), (.46, BLUSH), (.68, mix(BLUSH, IVORY, .85)), (1, mix(IVORY, '#FFFFFF', .75))],
+    'soft': [(0, mix(BEIGE, ROSE, .5)), (.36, BLUSH), (.7, mix(BLUSH, IVORY, .75)), (1, mix(IVORY, '#FFFFFF', .6))],
+    'ivory': [(0, mix(IVORY, BEIGE, .9)), (.3, mix(IVORY, BEIGE, .4)), (.55, rgb(IVORY)), (1, mix(IVORY, '#FFFFFF', .7))],
+    'gold': [(0, mix(GOLD, BURGUNDY, .5)), (.25, mix(GOLD, BURGUNDY, .16)), (.5, rgb(GOLD)), (.75, mix(GOLD, IVORY, .4)), (1, mix(GOLD, IVORY, .85))],
+    'rose': [(0, mix(ROSE, BURGUNDY, .42)), (.25, mix(ROSE, BURGUNDY, .1)), (.5, rgb(ROSE)), (.75, mix(ROSE, IVORY, .45)), (1, mix(ROSE, IVORY, .9))],
+    'burgundy': [(0, mix(BURGUNDY, CHARCOAL, .5)), (.25, mix(BURGUNDY, CHARCOAL, .16)), (.5, rgb(BURGUNDY)), (.75, mix(BURGUNDY, ROSE, .35)), (1, mix(BURGUNDY, ROSE, .85))],
+    'midnight': [(0, mix(MIDNIGHT, CHARCOAL, .7)), (.25, mix(MIDNIGHT, CHARCOAL, .25)), (.5, rgb(MIDNIGHT)), (.75, mix(MIDNIGHT, ROSE, .14)), (1, mix(MIDNIGHT, ROSE, .42))],
+    'dusk': [(0, rgb(MIDNIGHT) * .84), (.42, rgb(MIDNIGHT)), (1, rgb(MIDNIGHT) * 1.42)],  # one hue, only its light changes
+    'charcoal': [(0, rgb(CHARCOAL) * .7), (.5, rgb(CHARCOAL)), (.75, mix(CHARCOAL, ROSE, .13)), (1, mix(CHARCOAL, ROSE, .4))],
 }
 
 
@@ -92,7 +97,7 @@ def line_distance(u, v):
     return d
 
 
-def silk(w, h, name, seed, angle=62, folds=3.2, depth=1.0, warp=.55, contrast=1.0, lift=0.0, pattern=None, scale=None):
+def silk(w, h, name, seed, angle=62, folds=3.2, depth=1.0, warp=.55, contrast=1.0, lift=0.0, pattern=None, scale=None, shade=.12, gloss=.22):
     """Return (plain, patterned) images. The pattern rides on the cloth, so it bends with each fold."""
     rng = np.random.default_rng(seed)
     S = scale or max(w, h)
@@ -119,9 +124,9 @@ def silk(w, h, name, seed, angle=62, folds=3.2, depth=1.0, warp=.55, contrast=1.
     diff = nx * L[0] + ny * L[1] + nz * L[2]
     spec = np.clip(nx * Hf[0] + ny * Hf[1] + nz * Hf[2], 0, 1)
     occl = np.clip((H - blur(H, S / 26)) / (depth * .03), -1, 1)
-    t = .47 + .44 * (diff - L[2]) + .3 * spec ** 26 - .06 + .17 * occl
+    t = .43 + .4 * (diff - L[2]) + gloss * spec ** 26 + shade * occl
     t = .5 + (t - .5) * contrast + lift
-    weave = rng.standard_normal((h, w)) * .0045
+    weave = rng.standard_normal((h, w)) * .006  # thread grain; also keeps soft gradients from banding
     t = np.clip(t + weave, 0, 1)
     base = ramp(t, name)
     plain = Image.fromarray((np.clip(base, 0, 1) * 255).astype('uint8'))
@@ -137,51 +142,62 @@ def silk(w, h, name, seed, angle=62, folds=3.2, depth=1.0, warp=.55, contrast=1.
     glow = np.clip(1 - d / (width * 5), 0, 1) ** 2 * .16
     gold = ramp(np.clip(.5 + (t - .5) * .9 + .25 * spec ** 40, .3, 1), 'gold')
     k = (line * strength + glow * strength * .5)[..., None]
+    if 'fade' in pattern:
+        k = k * pattern['fade'](x / x.max(), y / y.max())[..., None]
     out = base * (1 - k) + gold * k
     return plain, Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8'))
 
 
-def save(im, name, q=80):
+def save(im, name, q=90):
+    # Smooth cloth shows blotches of colour at low quality, so stay high; the files are still small.
     p = os.path.join(OUT, name + '.webp')
-    im.save(p, quality=q, method=6)
+    im.save(p, quality=q, method=6, use_sharp_yuv=True)
     print(f'{name:24s}{im.width}x{im.height}  {os.path.getsize(p) // 1024} KB')
 
 
 def hero():
-    p = dict(period=.098, width=1.15, strength=.95)
-    a, b = silk(2200, 1375, 'blush', 11, angle=58, folds=2.5, depth=1.15, lift=.05, pattern=p)
-    save(a, 'hero', 84); save(b, 'hero-gold', 72)
-    p = dict(period=.15, width=1.1, strength=.95)
+    p = dict(period=.098, width=1.15, strength=.8)
+    a, b = silk(2200, 1375, 'blush', 11, angle=58, folds=2.5, depth=1.1, lift=.05, pattern=p)
+    save(a, 'hero', 95); save(b, 'hero-gold', 84)
+    p = dict(period=.15, width=1.1, strength=.8)
     a, b = silk(1000, 1700, 'blush', 23, angle=38, folds=2.4, depth=1.1, lift=.05, pattern=p)
-    save(a, 'hero-tall'); save(b, 'hero-tall-gold')
+    save(a, 'hero-tall', 95); save(b, 'hero-tall-gold', 84)
 
 
 def page():
-    save(silk(1800, 1200, 'soft', 5, angle=50, folds=1.9, depth=.8, contrast=1.05, lift=.06)[0], 'page', 76)
-    save(silk(900, 1500, 'soft', 8, angle=40, folds=1.7, depth=.8, contrast=1.05, lift=.06)[0], 'page-tall', 76)
+    soft = dict(contrast=1.0, lift=.04, shade=.05, gloss=.14)
+    save(silk(1800, 1200, 'soft', 5, angle=50, folds=1.9, depth=.8, **soft)[0], 'page', 95)
+    save(silk(900, 1500, 'soft', 8, angle=40, folds=1.7, depth=.8, **soft)[0], 'page-tall', 95)
 
 
 def swatches():
     for i, n in enumerate(['ivory', 'gold', 'midnight', 'rose', 'burgundy', 'charcoal']):
-        save(silk(960, 1200, n, 40 + i * 7, angle=[18, 66, 34, 52, 74, 26][i], folds=2.3 + .25 * (i % 3), depth=1.2)[0], 'swatch-' + n, 78)
+        save(silk(960, 1200, n, 40 + i * 7, angle=[18, 66, 34, 52, 74, 26][i], folds=2.3 + .25 * (i % 3), depth=1.05, lift=.03)[0], 'swatch-' + n, 93)
 
 
-def bands():
-    p = dict(period=.085, width=1.0, strength=.8)
-    save(silk(2000, 1200, 'midnight', 71, angle=64, folds=2.2, depth=1.1, contrast=.85, lift=-.05, pattern=p)[1], 'midnight-gold')
-    save(silk(2000, 1000, 'burgundy', 83, angle=70, folds=2.4, depth=1.1, contrast=.9, lift=-.06)[0], 'burgundy-wide')
+def philosophy():
+    """Wide, slow folds under one soft light: no pooled shadow, no hard sheen."""
+    calm = dict(depth=1.0, contrast=1.0, lift=.04, shade=0, gloss=.1)
+
+    def two_corners(u, v):  # the lattice drifts in from opposite corners and leaves the words clear
+        t = np.clip((np.abs((u - .5) * .9 - (v - .5) * .62) - .24) / .46, 0, 1)
+        return t * t * (3 - 2 * t)
+
+    p = dict(period=.085, width=1.0, strength=.62, fade=two_corners)
+    save(silk(2200, 1300, 'dusk', 71, angle=64, folds=1.5, pattern=p, **calm)[1], 'midnight-gold', 93)
+    save(silk(2200, 1300, 'dusk', 64, angle=52, folds=1.4, **calm)[0], 'midnight-wide', 96)
 
 
 def intro():
-    p = dict(period=.16, width=1.2, strength=.75)
-    save(silk(960, 1200, 'burgundy', 97, angle=30, folds=2.0, depth=1.1, lift=-.02, pattern=p)[1], 'burgundy-gold')
+    p = dict(period=.16, width=1.2, strength=.6)
+    save(silk(960, 1200, 'burgundy', 97, angle=30, folds=2.0, depth=.9, gloss=.12, pattern=p)[1], 'burgundy-gold')
 
 
 def closer():
     """Three distances from the same cloth."""
-    save(silk(1100, 1375, 'rose', 31, angle=48, folds=4.2, depth=1.0, pattern=dict(period=.05, width=.55, strength=.45))[1], 'closer-1')
-    save(silk(1100, 1375, 'rose', 31, angle=48, folds=2.2, depth=1.1, pattern=dict(period=.15, width=1.3, strength=.85))[1], 'closer-2')
-    save(silk(1100, 1375, 'rose', 31, angle=48, folds=1.1, depth=1.2, pattern=dict(period=.44, width=3.4, strength=1))[1], 'closer-3')
+    save(silk(1100, 1375, 'blush', 31, angle=48, folds=3.4, depth=1.0, pattern=dict(period=.05, width=.55, strength=.4))[1], 'closer-1')
+    save(silk(1100, 1375, 'blush', 31, angle=48, folds=2.0, depth=1.0, pattern=dict(period=.15, width=1.3, strength=.75))[1], 'closer-2')
+    save(silk(1100, 1375, 'blush', 31, angle=48, folds=1.1, depth=1.1, pattern=dict(period=.44, width=3.2, strength=.85))[1], 'closer-3')
 
 
 def tile():
@@ -191,7 +207,7 @@ def tile():
     open(os.path.join(OUT, 'pattern.svg'), 'w').write(svg)
 
 
-JOBS = dict(hero=hero, page=page, swatches=swatches, bands=bands, intro=intro, closer=closer, tile=tile)
+JOBS = dict(hero=hero, page=page, swatches=swatches, philosophy=philosophy, intro=intro, closer=closer, tile=tile)
 if __name__ == '__main__':
     for j in sys.argv[1:] or JOBS:
         JOBS[j]()

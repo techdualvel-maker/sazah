@@ -1,18 +1,19 @@
 import { Link } from 'react-router'
 import { ButtonLink, TextLink } from '../components/Button.jsx'
-import Closer from '../components/Closer.jsx'
-import Colours from '../components/Colours.jsx'
+import FindYourStyle from '../components/FindYourStyle.jsx'
 import Hero from '../components/Hero.jsx'
+import Highlights from '../components/Highlights.jsx'
 import Icon from '../components/Icon.jsx'
 import Ornament from '../components/Ornament.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import ProductStatus from '../components/ProductStatus.jsx'
-import { brand, home } from '../content/site.js'
+import { home } from '../content/site.js'
 import { useProducts } from '../content/useProducts.js'
 
 export default function Home() {
+  const { intro, categories, featured, closing } = home
   const { items, status, retry } = useProducts()
-  const featured = items.filter((p) => p.featured).slice(0, 3)
+  const pieces = items.filter((p) => p.featured).slice(0, 3)
 
   return (
     <>
@@ -23,36 +24,39 @@ export default function Home() {
       <section className="intro wrap">
         <img className="intro-image" src="/silk/burgundy-gold.webp" alt="" width="960" height="1200" loading="lazy" />
         <div className="intro-text">
-          <h2>{home.intro.title}</h2>
+          <h2>{intro.title}</h2>
           <div>
-            {home.intro.text.map((p) => <p key={p}>{p}</p>)}
-            <TextLink to="/about">About SAZAH</TextLink>
+            <p>{intro.text}</p>
+            <TextLink to={intro.link.to}>{intro.link.label}</TextLink>
           </div>
         </div>
       </section>
 
-      <section className="highlights wrap">
-        <h2>{home.highlights.title}</h2>
+      <section className="categories wrap">
+        <h2>{categories.title}</h2>
         <ul>
-          {home.highlights.items.map((h) => (
-            <li key={h.name} className="rise">
-              <Icon name={h.icon} size={56} />
-              <h3><Link to={h.to} viewTransition>{h.name}</Link></h3>
-              <p>{h.text}</p>
+          {categories.items.map((c) => (
+            <li key={c.name} className="rise">
+              <Icon name={c.icon} size={56} />
+              <h3><Link to={c.to} viewTransition>{c.name}</Link></h3>
+              <div>
+                <p>{c.text}</p>
+                <TextLink to={c.to}>{c.link}</TextLink>
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
-      <Closer />
+      <Highlights />
 
       <section className="featured wrap">
         <div className="featured-head">
-          <h2>{home.featured.title}</h2>
-          <p>{home.featured.text}</p>
-          <TextLink to="/products">See all products</TextLink>
+          <h2>{featured.title}</h2>
+          <p>{featured.text}</p>
+          <TextLink to={featured.link.to}>{featured.link.label}</TextLink>
         </div>
-        {status === 'ready' ? featured.map((p) => (
+        {status === 'ready' ? pieces.map((p) => (
           <Link key={p.slug} className="featured-item" to={`/products?piece=${p.slug}`}>
             <ProductImage product={p} />
             <h3>{p.name}</h3>
@@ -61,14 +65,14 @@ export default function Home() {
         )) : <ProductStatus status={status} retry={retry} />}
       </section>
 
-      <Colours />
+      <FindYourStyle />
 
       <section className="creed">
         <div className="creed-body">
           <Ornament />
-          <h2>{brand.tagline}</h2>
-          <p>{home.philosophy.text}</p>
-          <ButtonLink to="/about">Our philosophy</ButtonLink>
+          <h2>{closing.title}</h2>
+          <p>{closing.text}</p>
+          <ButtonLink to={closing.button.to}>{closing.button.label}</ButtonLink>
         </div>
       </section>
     </>
