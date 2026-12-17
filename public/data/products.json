@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "piece-one",
+    "name": "Piece One",
+    "category": "Category one",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "midnight",
+    "featured": true
+  },
+  {
+    "slug": "piece-two",
+    "name": "Piece Two",
+    "category": "Category two",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "ivory",
+    "featured": true
+  },
+  {
+    "slug": "piece-three",
+    "name": "Piece Three",
+    "category": "Category three",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "burgundy",
+    "featured": true
+  },
+  {
+    "slug": "piece-four",
+    "name": "Piece Four",
+    "category": "Category one",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "gold",
+    "featured": false
+  },
+  {
+    "slug": "piece-five",
+    "name": "Piece Five",
+    "category": "Category two",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "rose",
+    "featured": false
+  },
+  {
+    "slug": "piece-six",
+    "name": "Piece Six",
+    "category": "Category three",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "charcoal",
+    "featured": false
+  },
+  {
+    "slug": "piece-seven",
+    "name": "Piece Seven",
+    "category": "Category one",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "ivory",
+    "featured": false
+  },
+  {
+    "slug": "piece-eight",
+    "name": "Piece Eight",
+    "category": "Category two",
+    "summary": "One line that says what this piece is.",
+    "description": "A short description goes here: what the piece is, how it feels, and the detail that makes it worth a closer look.",
+    "details": [
+      {
+        "label": "Material",
+        "value": ""
+      },
+      {
+        "label": "Size",
+        "value": ""
+      },
+      {
+        "label": "Care",
+        "value": ""
+      }
+    ],
+    "image": "",
+    "imageAlt": "",
+    "tone": "gold",
+    "featured": false
+  }
+]

@@ -1,0 +1,67 @@
+import { ButtonLink } from '../components/Button.jsx'
+import Icon from '../components/Icon.jsx'
+import Logo from '../components/Logo.jsx'
+import Ornament from '../components/Ornament.jsx'
+import { about } from '../content/site.js'
+
+export default function About() {
+  const { story, mark, philosophy, values, closing } = about
+  return (
+    <>
+      <title>About | SAZAH</title>
+      <meta name="description" content={about.meta} />
+
+      <section className="about-open">
+        <div className="about-open-text">
+          <h1>{about.title}</h1>
+          <p>{about.lead}</p>
+        </div>
+        <div className="moon" aria-hidden="true" />
+      </section>
+
+      <section className="story wrap">
+        <h2>{story.title}</h2>
+        <div className="story-text">
+          {story.text.map((p) => <p key={p}>{p}</p>)}
+          {story.note && <p className="story-note">{story.note}</p>}
+        </div>
+        <img className="story-image" src="/silk/closer-2.webp" alt="" width="1100" height="1375" loading="lazy" />
+        <img className="story-detail" src="/silk/swatch-ivory.webp" alt="" width="960" height="1200" loading="lazy" />
+      </section>
+
+      <section className="mark">
+        <div className="mark-inner wrap">
+          <div className="mark-logo"><Logo /></div>
+          <div>
+            <h2>{mark.title}</h2>
+            <ul>
+              {mark.items.map((m) => (
+                <li key={m.name}><Icon name={m.icon} size={44} /><div><h3>{m.name}</h3><p>{m.text}</p></div></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="belief">
+        <div className="wrap">
+          <h2>{philosophy.title}</h2>
+          <p>{philosophy.text}</p>
+        </div>
+      </section>
+
+      <section className="values wrap">
+        <h2>{values.title}</h2>
+        <dl>
+          {values.items.map((v) => <div key={v.name} className="rise"><dt>{v.name}</dt><dd>{v.text}</dd></div>)}
+        </dl>
+      </section>
+
+      <section className="closing wrap">
+        <Ornament />
+        <h2>{closing.title}</h2>
+        <ButtonLink to="/products">{closing.link}</ButtonLink>
+      </section>
+    </>
+  )
+}

@@ -1,0 +1,54 @@
+.shelf-head { display: grid; grid-template-columns: 7fr 5fr; gap: 28px 48px; align-items: end; padding-top: clamp(140px, 20vh, 220px); padding-bottom: clamp(48px, 6vw, 88px); }
+.shelf-head p { font-size: 1.1875rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px; }
+.filters button { min-height: 44px; border-bottom: 1px solid transparent; transition: border-color .3s; }
+.filters button:hover { border-color: var(--gold); }
+.filters button[aria-pressed='true'] { border-color: var(--burgundy); font-weight: 600; }
+
+/* A five-piece rhythm: a pair, then a staggered three. Every image stays 4:5. */
+.shelf { padding-bottom: var(--space); }
+.shelf ul { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(56px, 7vw, 112px) clamp(16px, 2.4vw, 40px); align-items: start; animation: shelf-in .7s var(--ease); }
+@keyframes shelf-in { from { opacity: 0; translate: 0 20px; } }
+.shelf li { grid-column: span 4; }
+.shelf li:nth-child(5n + 1) { grid-column: 1 / 7; }
+.shelf li:nth-child(5n + 2) { grid-column: 8 / -1; align-self: end; }
+.shelf li:nth-child(5n + 3) { grid-column: 1 / 5; }
+/* A piece left alone on the last row takes the centre. */
+.shelf li:nth-child(5n + 3):last-child { grid-column: 5 / 9; }
+.shelf li:nth-child(5n + 4) { margin-top: clamp(32px, 6vw, 96px); }
+.shelf li:nth-child(10n + 1) .product-image { border-radius: 0 var(--curve) 0 0; }
+.shelf li:nth-child(10n + 6) .product-image { border-radius: var(--curve) 0 0 0; }
+.shelf li > button { display: block; width: 100%; }
+.shelf-text { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: baseline; padding-top: 18px; }
+.shelf-text strong { font: 450 clamp(1.55rem, 2.1vw, 2rem)/1.15 var(--serif); }
+.shelf-summary { grid-column: 1 / -1; }
+
+.piece { width: min(1120px, calc(100vw - 2 * var(--gutter))); max-width: none; max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 0; background: var(--ivory); color: var(--charcoal); overflow: auto; overscroll-behavior: contain; }
+.piece[open] { animation: piece-in .5s var(--ease); }
+@keyframes piece-in { from { opacity: 0; translate: 0 24px; } }
+.piece::backdrop { background: color-mix(in srgb, var(--charcoal) 62%, transparent); }
+/* Hold the page still behind a dialog; the tint matches the dimmed page where the scrollbar was. */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background: color-mix(in srgb, var(--charcoal) 62%, var(--ivory)); }
+.piece-inner { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.piece-inner > .product-image { grid-area: 1 / 1; max-height: calc(100dvh - 48px); width: 100%; height: 100%; }
+.piece-info { grid-area: 1 / 2; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding: clamp(72px, 7vw, 96px) clamp(24px, 4.5vw, 64px) clamp(28px, 4vw, 48px); }
+.piece-info h2 { font-size: clamp(2.4rem, 4.4vw, 4rem); margin-top: -12px; }
+.piece-info dl { width: 100%; border-top: 1px solid var(--gold); }
+.piece-info dl div { display: grid; grid-template-columns: 7em 1fr; gap: 16px; padding-block: 12px; border-bottom: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); }
+.piece-info dt { font-weight: 600; }
+.piece-steps { display: flex; justify-content: space-between; width: 100%; margin-top: auto; }
+.piece-steps button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 500; }
+.piece-steps .icon { color: var(--burgundy); }
+.flip { transform: scaleX(-1); }
+.piece-close { position: sticky; top: 14px; z-index: 1; grid-area: 1 / 1 / span 2 / -1; place-self: start end; margin: 14px; display: grid; place-items: center; width: 48px; height: 48px; background: var(--ivory); }
+
+@media (max-width: 760px) {
+  .shelf-head { grid-template-columns: 1fr; }
+  .shelf ul { column-gap: 16px; }
+  .shelf li, .shelf li:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
+  .shelf li:nth-child(3n + 2) { grid-column: 3 / -1; }
+  .shelf li:nth-child(3n + 3) { grid-column: 1 / 11; }
+  .piece-inner { grid-template-columns: 1fr; }
+  .piece-inner > .product-image { aspect-ratio: 1; max-height: 52dvh; }
+  .piece-info { grid-area: 2 / 1; padding-top: 32px; }
+}

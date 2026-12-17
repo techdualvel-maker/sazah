@@ -1,0 +1,89 @@
+:root {
+  /* The six approved SAZAH colours. Do not edit. */
+  --ivory: #F4EBDD;
+  --gold: #C6A66B;
+  --midnight: #29394D;
+  --rose: #D5AFB2;
+  --burgundy: #A65D60;
+  --charcoal: #292625;
+
+  --serif: 'Ibarra Real Nova Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+
+  --silk-page: url('/silk/page.webp');
+  --silk-page-tall: url('/silk/page-tall.webp');
+  --pattern: url('/silk/pattern.svg');
+
+  --gutter: max(clamp(20px, 5vw, 88px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --space: clamp(88px, 12vw, 184px);
+  --curve: clamp(90px, 15vw, 230px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: color-mix(in srgb, var(--rose) 45%, var(--ivory));
+  color: var(--charcoal);
+  font: 400 1.0625rem/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--midnight); outline-offset: 4px; }
+main:focus { outline: none; }
+::selection { background: var(--burgundy); color: var(--ivory); }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 450; text-wrap: balance; }
+h1 { font-size: clamp(3.2rem, 8.4vw, 8rem); line-height: .96; letter-spacing: -.025em; }
+h2 { font-size: clamp(2.3rem, 4.9vw, 4.5rem); line-height: 1.04; letter-spacing: -.018em; }
+h3 { font-size: clamp(1.55rem, 2.1vw, 2rem); line-height: 1.15; }
+p { max-width: 34em; text-wrap: pretty; }
+
+.wrap { width: 100%; max-width: calc(1440px + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.icon { flex: none; }
+.ornament { width: min(320px, 70vw); color: var(--gold); }
+.pending { opacity: .72; font-style: italic; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 14px 34px;
+  background: var(--midnight); color: var(--ivory);
+  outline-offset: 4px;
+  box-shadow: inset 0 0 0 5px var(--midnight), inset 0 0 0 6px color-mix(in srgb, var(--gold) 75%, transparent);
+  font-weight: 500; text-decoration: none;
+  transition: background .4s, box-shadow .4s var(--ease);
+}
+.button:hover { background: var(--charcoal); box-shadow: inset 0 0 0 0 var(--charcoal), inset 0 0 0 1px var(--gold); }
+.text-link { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 500; text-decoration: none; }
+.text-link span { border-bottom: 1px solid var(--burgundy); padding-bottom: 3px; }
+.text-link .icon { color: var(--burgundy); transition: transform .5s var(--ease); }
+.text-link:hover .icon { transform: translateX(7px); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; }
+
+.tone-ivory { background-color: var(--ivory); }
+.tone-gold { background-color: var(--gold); }
+.tone-midnight { background-color: var(--midnight); }
+.tone-rose { background-color: var(--rose); }
+.tone-burgundy { background-color: var(--burgundy); }
+.tone-charcoal { background-color: var(--charcoal); }
+.tone-midnight, .tone-burgundy, .tone-charcoal { color: var(--ivory); }
+
+/* Page-to-page fade, and a small lift as sections arrive. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes rise { from { opacity: .25; translate: 0 36px; } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
