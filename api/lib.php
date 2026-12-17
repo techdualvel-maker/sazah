@@ -16,9 +16,7 @@ function config(string $key): mixed
 {
     static $config = null;
     if ($config === null) {
-        // Best kept one folder above the website (on Hostinger, beside public_html): no browser can
-        // open it there, and a new deployment cannot overwrite it.
-        $file = array_values(array_filter([dirname(__DIR__, 2) . '/sazah-config.php', __DIR__ . '/config.php'], 'is_file'))[0] ?? null;
+        $file = config_file();
         if (!$file) {
             throw new Problem(503, 'The database is not connected yet. Create sazah-config.php as described in api/config.sample.php.');
         }
@@ -27,7 +25,36 @@ function config(string $key): mixed
     return $config[$key] ?? '';
 }
 
-/** Where uploaded photos are kept: outside the website folder, so a new deployment keeps them. */
+/**
+ * Folders just above the website, where private files belong: no browser can open them, and a new
+ * deployment does not overwrite them. Hosts that deploy from GitHub may serve the site from a build
+ * folder linked to public_html, so both the address the server uses and the real folder count.
+ */
+function private_dirs(): array
+{
+    $dirs = [];
+    foreach ([$_SERVER['DOCUMENT_ROOT'] ?? '', PHP_SAPI === 'cli' ? (string) getcwd() : '', dirname(__DIR__)] as $site) {
+        if ($site !== '') {
+            $dirs[] = dirname(rtrim($site, '/\\'));
+        }
+    }
+    return array_values(array_unique($dirs));
+}
+
+/** The settings file: above the website first; inside it as a fallback (.htaccess blocks it there). */
+function config_file(): ?string
+{
+    $places = array_map(fn ($dir) => "$dir/sazah-config.php", private_dirs());
+    array_push($places, dirname(__DIR__) . '/sazah-config.php', __DIR__ . '/sazah-config.php', __DIR__ . '/config.php');
+    foreach ($places as $file) {
+        if (is_file($file)) {
+            return $file;
+        }
+    }
+    return null;
+}
+
+/** Where uploaded photos are kept: beside the settings file when that is outside the website. */
 function uploads_root(): string
 {
     try {
@@ -35,7 +62,12 @@ function uploads_root(): string
     } catch (Problem) {
         $set = '';
     }
-    return rtrim($set !== '' ? $set : dirname(__DIR__, 2) . '/sazah-uploads', '/\\');
+    if ($set === '') {
+        $file = config_file();
+        $home = $file && in_array(dirname($file), private_dirs(), true) ? dirname($file) : private_dirs()[0];
+        $set = "$home/sazah-uploads";
+    }
+    return rtrim($set, '/\\');
 }
 
 function db(): PDO
