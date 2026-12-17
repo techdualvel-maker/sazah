@@ -3,7 +3,7 @@ DirectoryIndex app.php index.html
 Options -Indexes
 
 # Never serve settings, database files or hidden files.
-<FilesMatch "(^\.|\.sql$|^seed\.json$|^config.*\.php$|\.log$)">
+<FilesMatch "(^\.|\.sql$|^seed\.json$|^(sazah-)?config.*\.php$|^sazah-uploads|\.log$)">
   Require all denied
 </FilesMatch>
 
