@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { nav } from '../content/site.js'
+import { site } from '../content/live.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import Ornament from './Ornament.jsx'
@@ -30,7 +30,7 @@ export default function Header() {
     return () => wide.removeEventListener('change', close)
   }, [])
 
-  const links = nav.map(({ to, label }) => (
+  const links = site.nav.map(({ to, label }) => (
     <NavLink key={to} to={to} end={to === '/'} viewTransition onClick={() => menu.current?.close()}>{label}</NavLink>
   ))
 

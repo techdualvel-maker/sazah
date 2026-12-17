@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
-import { brand, contact, nav } from '../content/site.js'
+import { site } from '../content/live.js'
 import Logo from './Logo.jsx'
 
 export default function Footer() {
+  const { brand, contact, nav, support } = site
   return (
     <footer className="footer">
       <div className="footer-main">
@@ -12,6 +13,12 @@ export default function Footer() {
         <nav aria-label="Footer">
           <h2>Explore</h2>
           <ul>{nav.map(({ to, label }) => <li key={to}><Link to={to} viewTransition>{label}</Link></li>)}</ul>
+        </nav>
+        <nav aria-label="Support">
+          <h2>Support</h2>
+          <ul>
+            {support.map((p) => <li key={p.slug}><Link to={`/support/${p.slug}`} viewTransition>{p.title}</Link></li>)}
+          </ul>
         </nav>
         <div>
           <h2>Contact</h2>

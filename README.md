@@ -1,17 +1,68 @@
 # SAZAH website
 
-Customer-facing site in React (Vite). Three pages: Home, About, Products.
+The public website (React), an admin for SAZAH's team, and a small PHP and MySQL backend.
 
-## Run it
+| Part | Where | What it does |
+| --- | --- | --- |
+| Website | `src/` | Home, About, Products, Contact, and Support pages (FAQ, delivery, returns and so on) |
+| Admin | `src/admin/`, opened at `/admin` | Sign in, dashboard, products and photos, categories, site wording, support pages, messages, team |
+| Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
+
+The logo and the six brand colours are fixed in the code and cannot be changed from the admin.
+
+## Put it online
+
+Needs ordinary PHP hosting: PHP 8.1 or newer with `pdo_mysql` and `gd` (both usually on), MySQL 5.7+ or MariaDB 10.3+,
+and Apache (most shared hosting, including cPanel and Hostinger). Vercel and Netlify cannot run this backend.
+
+1. Build: `npm install`, then `npm run release`. Everything to upload is in the `release/` folder.
+2. In the hosting panel, create a MySQL database and a user with all rights on it.
+3. In `release/api/`, copy `config.sample.php` to `config.php` and fill it in: the database details, a
+   `setup_key` (any phrase of 16+ characters only you know) and the site address.
+4. Upload everything inside `release/`, including the hidden `.htaccess`, to the web root (often `public_html`).
+   Make sure the `uploads` folder can be written to (permissions 755).
+5. Open `https://your-domain/admin`, enter the setup key, your name, email and a password. This creates the
+   tables, copies in the current website content and makes you the owner.
+6. Turn on HTTPS (free in most panels) before signing in for real.
+
+If the database ever stops answering, the website keeps showing the approved content built into it;
+only the contact form and the admin wait for it to come back.
+
+**Forgotten password:** run `php tools/reset-password.php email@example.com` on the server (SSH or the
+panel's terminal), or ask another owner to remove and re-add you.
+
+**Updating the site later:** run `npm run release` again and upload the new files. Do not overwrite
+`api/config.php` or the `uploads` folder on the server.
+
+## Work on it locally
 
 ```
 npm install
-npm run dev       # local development
-npm run build     # production files in dist/
-npm run preview   # serve dist/ locally
+npm run dev        # the website and admin, on http://localhost:5173
+npm run build      # website only, in dist/
+npm run release    # website + backend, in release/
 ```
 
-Node 22.12 or newer.
+Node 22.12 or newer. Without PHP running, `npm run dev` shows the built-in content and the admin says it
+cannot reach the backend. To run both, build a release, add `release/api/config.php` pointing at a local
+MySQL, and start PHP beside Vite:
+
+```
+php -S localhost:8080 -t release release/tools/dev-router.php
+```
+
+Vite passes `/api` and `/uploads` through to it.
+
+## Content
+
+- `src/content/site.js` holds the approved wording SAZAH supplied. It is built into the site as the safety
+  net and is the starting content the admin copies in at setup. After that, edit wording in the admin;
+  "Put back the original wording" restores this file's version.
+- `src/content/support.js` holds the starting support pages. Only the FAQ is published. Shipping, Returns,
+  Size & Care, Privacy and Terms start as private drafts with questions in [square brackets]; the admin
+  will not publish a page until every bracket is replaced with SAZAH's real answer.
+- `public/data/products.json` holds the starting products, one per type.
+- Contact details are blank on purpose. Fill them in from the admin under Site content, Contact details.
 
 ## Brand files
 
@@ -19,70 +70,28 @@ Node 22.12 or newer.
 | --- | --- |
 | `brand-source/sazah-logo-original.png` | The official logo exactly as supplied. Never edited. |
 | `src/assets/brand/sazah-logo.webp` | The same artwork on a transparent background (lossless), used across the site. Made by `tools/lift_logo.py`. |
+| `public/share.jpg` | The supplied logo, resized, shown when a link to the site is shared. |
 
 If the designer supplies a transparent PNG or SVG, delete `sazah-logo.webp` and save theirs beside it as
-`sazah-logo.png` or `sazah-logo.svg`. Optional files `silk-background.*` and `islamic-pattern.*` in the same
-folder replace the page silk and the flat gold pattern. No code changes needed, just rebuild.
+`sazah-logo.png` or `sazah-logo.svg`. The silk images in `public/silk/` were rendered from the six brand
+colours by `tools/render_silk.py`.
 
-The images in `public/silk/` were rendered by `tools/render_silk.py` from the six brand colours
-(Python, NumPy, Pillow; only needed to re-render).
+## Security notes
 
-## Change the words
-
-All wording, page titles and search descriptions are in `src/content/site.js`.
-
-- **Contact details** are blank on purpose. Fill in `contact` and they appear in the footer. The
-  "Enquire about this piece" button appears once `contact.email` is set.
-- Home, About and Products copy was supplied by SAZAH. Keep it as written unless SAZAH asks.
-
-## Change the products
-
-Categories and the order of their types are in `products.categories` in `src/content/site.js`.
-The pieces are in `public/data/products.json`. There is one entry per type today; add as many as you like.
-
-| Field | Notes |
-| --- | --- |
-| `slug` | Unique, used in the link `/products?piece=slug` |
-| `category` | `jewellery`, `hijabs` or `accessories` |
-| `type` | A type listed for that category, such as `Chiffon` or `Kids Bracelets` |
-| `name`, `summary`, `description` | Text. `summary` shows on the card; `description` is optional and replaces it in the closer view. |
-| `details` | Optional list of `{ "label", "value" }`, such as size or care |
-| `image`, `imageAlt` | Path such as `/products/name.webp`, files in `public/products/`. Shown at 4:5; 1200 x 1500 is a good size. Describe the photo in `imageAlt` for search engines. |
-| `tone` | Silk shown until there is an image: `ivory`, `gold`, `midnight`, `rose`, `burgundy`, `charcoal` |
-| `featured` | `true` shows it on the home page (first three). |
-
-Link straight to a category with `/products?category=hijabs`.
-
-## Search engines
-
-Once the domain is known, add a canonical link, an `og:image` with a full address, and a sitemap.
-Update the title and description in `index.html` if you change the home page ones.
-
-## Connect the PHP backend
-
-No backend is included. To feed products from PHP, return the same JSON array from an endpoint
-and set its address before building:
-
-```
-VITE_PRODUCTS_URL=/api/products.php
-```
-
-Loading, empty and error states are already handled in `src/content/useProducts.js`.
-
-## Deploy
-
-Upload the contents of `dist/` to the web root of an Apache/PHP host. The included `.htaccess`
-sends page routes to the app and leaves `/api` and real files alone. On Nginx use
-`try_files $uri $uri/ /index.html;`. The site expects to live at the root of a domain.
-
-For a preview link, import the repository on Vercel or Netlify with the default Vite settings.
-`vercel.json` and `public/_redirects` already handle page routes there. Neither runs a normal PHP backend.
+Passwords are stored as one-way hashes. Sign-in, setup and the contact form are rate limited. Every change
+in the admin needs a session token, and the session cookie is HTTP-only and same-site. Uploaded photos are
+checked, redrawn as WebP and stripped of hidden data; the uploads folder cannot run scripts. `.htaccess`
+blocks the settings, database and tool files. Admin pages are hidden from search engines.
 
 ## Where things are
 
 ```
-src/content/      wording, brand file lookup, product loading
-src/components/   header, footer, hero, buttons, icons, product views
-src/pages/        Home, About, Products
-src/styles/       base.css holds the six brand colours and type; one file per page
+src/content/      wording, support pages, live-content loading
+src/components/   header, footer, hero, buttons, icons, product views, rich text
+src/pages/        Home, About, Products, Contact, Support
+src/admin/        the admin screens
+src/styles/       base.css holds the six brand colours and type; one file per area
+server/app.php    serves every page with its own title, description and current content
+server/api/       index.php routes to auth, products, content and public; schema.sql; config.sample.php
+tools/            package.mjs builds release/; logo and silk scripts
 ```

@@ -2,16 +2,17 @@ import { useSearchParams } from 'react-router'
 import ProductDialog from '../components/ProductDialog.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import ProductStatus from '../components/ProductStatus.jsx'
-import { products as copy } from '../content/site.js'
+import { site } from '../content/live.js'
 import { useProducts } from '../content/useProducts.js'
 
-const { categories } = copy
 const rank = (category, product) => {
   const at = category.types.indexOf(product.type)
   return at < 0 ? category.types.length : at
 }
 
 export default function Products() {
+  const copy = site.products
+  const { categories } = copy
   const { items, status, retry } = useProducts()
   const [params, setParams] = useSearchParams()
 

@@ -2,9 +2,10 @@ import { ButtonLink } from '../components/Button.jsx'
 import Icon from '../components/Icon.jsx'
 import Logo from '../components/Logo.jsx'
 import Ornament from '../components/Ornament.jsx'
-import { about } from '../content/site.js'
+import { site } from '../content/live.js'
 
 export default function About() {
+  const { about } = site
   const { story, mark, philosophy, values, closing } = about
   return (
     <>

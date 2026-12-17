@@ -9,10 +9,17 @@ import './styles/layout.css'
 import './styles/home.css'
 import './styles/about.css'
 import './styles/products.css'
+import './styles/support.css'
 import Layout from './components/Layout.jsx'
+import { loadSite } from './content/live.js'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 import Products from './pages/Products.jsx'
+import Contact from './pages/Contact.jsx'
+import Support from './pages/Support.jsx'
+
+const Blank = () => null
+const inAdmin = /^\/admin(\/|$)/.test(location.pathname)
 
 const router = createBrowserRouter([
   {
@@ -21,11 +28,16 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/about', element: <About /> },
       { path: '/products', element: <Products /> },
+      { path: '/contact', element: <Contact /> },
+      { path: '/support/:slug?', element: <Support /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
+  // Loaded only when someone opens /admin, so visitors never download it.
+  { path: '/admin/*', lazy: () => import('./admin/index.jsx'), HydrateFallback: Blank },
 ])
 
+if (!inAdmin) await loadSite()
 document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())
 
 createRoot(document.getElementById('root')).render(

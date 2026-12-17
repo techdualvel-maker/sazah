@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { home } from '../content/site.js'
+import { site } from '../content/live.js'
 import { ButtonLink } from './Button.jsx'
 
 /** Mid-page call to action, above the six brand colours as hanging silk. One opens at a time. */
 export default function FindYourStyle() {
-  const { title, button, tones } = home.cta
+  const { title, button, tones } = site.home.cta
   const [open, setOpen] = useState(2)
   return (
     <section className="style-cta">

@@ -7,10 +7,11 @@ import Icon from '../components/Icon.jsx'
 import Ornament from '../components/Ornament.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import ProductStatus from '../components/ProductStatus.jsx'
-import { home } from '../content/site.js'
+import { site } from '../content/live.js'
 import { useProducts } from '../content/useProducts.js'
 
 export default function Home() {
+  const { home } = site
   const { intro, categories, featured, closing } = home
   const { items, status, retry } = useProducts()
   const pieces = items.filter((p) => p.featured).slice(0, 3)

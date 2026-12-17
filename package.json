@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "release": "vite build && node tools/package.mjs"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",

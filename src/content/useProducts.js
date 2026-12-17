@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { site } from './live.js'
 
-const url = import.meta.env.VITE_PRODUCTS_URL || '/data/products.json'
 let request
 
 function load() {
-  request ??= fetch(url)
+  if (site.items) return Promise.resolve(site.items)
+  request ??= fetch('/data/products.json')
     .then((res) => {
       if (!res.ok) throw new Error(`Products request failed: ${res.status}`)
       return res.json()
@@ -18,7 +19,7 @@ function load() {
 
 /** status is 'loading', 'ready' or 'error'. */
 export function useProducts() {
-  const [state, setState] = useState({ status: 'loading', items: [] })
+  const [state, setState] = useState(() => (site.items ? { status: 'ready', items: site.items } : { status: 'loading', items: [] }))
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {

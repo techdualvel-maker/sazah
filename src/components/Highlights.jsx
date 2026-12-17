@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { home } from '../content/site.js'
+import { site } from '../content/live.js'
 import Icon from './Icon.jsx'
 
 const VIEWS = 3
 
 /** What SAZAH stands for, beside silk that draws nearer as the reader moves down the list. */
 export default function Highlights() {
-  const { title, items } = home.highlights
+  const { title, items } = site.home.highlights
   const [at, setAt] = useState(0)
   const list = useRef(null)
 

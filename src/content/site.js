@@ -1,4 +1,5 @@
-// All brand wording lives in this file.
+// The approved wording, built into the site. Once the backend is set up, the admin's version wins
+// and this is the starting point and the safety net.
 // The category, About and product copy was supplied by SAZAH; keep it as written.
 
 export const brand = {
@@ -10,10 +11,10 @@ export const nav = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/products', label: 'Products' },
+  { to: '/contact', label: 'Contact' },
 ]
 
-// Left blank on purpose. Add each value between its quotes; it then appears in the footer.
-// The enquiry button on products shows once an email is set.
+// Left blank on purpose. Fill these in from the admin, under Site content.
 export const contact = {
   email: '',
   phone: '',

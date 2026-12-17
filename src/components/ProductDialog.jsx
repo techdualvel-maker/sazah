@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { contact } from '../content/site.js'
+import { site } from '../content/live.js'
+import { ButtonLink } from './Button.jsx'
 import Icon from './Icon.jsx'
 import ProductImage from './ProductImage.jsx'
 
@@ -33,9 +34,7 @@ export default function ProductDialog({ product, categoryName, onClose, onStep }
                 {details.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
               </dl>
             )}
-            {contact.email && (
-              <a className="button" href={`mailto:${contact.email}?subject=${encodeURIComponent(`Enquiry: ${product.name}`)}`}>Enquire about this piece</a>
-            )}
+            {(site.connected || site.contact.email) && <ButtonLink to={`/contact?piece=${product.slug}`}>Enquire about this piece</ButtonLink>}
             <div className="piece-steps">
               <button type="button" onClick={() => onStep(-1)}><Icon name="arrow" size={20} className="flip" />Previous</button>
               <button type="button" onClick={() => onStep(1)}>Next<Icon name="arrow" size={20} /></button>

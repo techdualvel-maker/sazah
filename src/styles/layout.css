@@ -51,7 +51,7 @@
 
 .footer { position: relative; background: url('/silk/hero.webp') center 30% / cover; }
 .footer-main {
-  display: grid; grid-template-columns: 1.7fr .8fr 1.3fr 1fr; gap: 56px clamp(32px, 4vw, 72px);
+  display: grid; grid-template-columns: 1.7fr .7fr 1.2fr 1.2fr .8fr; gap: 56px clamp(28px, 3.4vw, 60px);
   padding-block: clamp(72px, 8vw, 120px);
   background: linear-gradient(color-mix(in srgb, var(--ivory) 52%, transparent) 0 0);
   max-width: none; padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2));
@@ -66,7 +66,7 @@
 .footer dt { font-weight: 600; }
 .footer-base { background: var(--charcoal); color: var(--ivory); padding-block: 20px; font-size: .9375rem; border-top: 1px solid var(--gold); }
 
-@media (max-width: 1000px) { .footer-main { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1100px) { .footer-main { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
   .header { height: 72px; }
   .header-nav { display: none; }

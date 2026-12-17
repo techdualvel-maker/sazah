@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { home } from '../content/site.js'
+import { site } from '../content/live.js'
 import { ButtonLink } from './Button.jsx'
 import Logo from './Logo.jsx'
 
 /** Plain silk, with a soft light that follows the pointer and reveals the gold woven into it. */
 export default function Hero() {
-  const { title, text, primary, secondary } = home.hero
+  const { title, text, primary, secondary } = site.home.hero
   const root = useRef(null)
 
   useEffect(() => {
