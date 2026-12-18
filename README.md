@@ -6,6 +6,7 @@ The public website (React), an admin for SAZAH's team, and a small PHP and MySQL
 | --- | --- | --- |
 | Website | `src/` | Home, About, Products, Contact, and Support pages (FAQ, delivery, returns and so on) |
 | Admin | `src/admin/`, opened at `/admin` | Sign in, dashboard, products and photos, categories, site wording, support pages, messages, team |
+| Demo design | `demo/`, opened at `/demo` | A second design of the same website, built separately. See [The /demo design](#the-demo-design) |
 | Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
 
 The logo and the six brand colours are fixed in the code and cannot be changed from the admin.
@@ -84,6 +85,20 @@ Vite passes `/api` and `/uploads` through to it.
 If the designer supplies a transparent PNG or SVG, delete `sazah-logo.webp` and save theirs beside it as
 `sazah-logo.png` or `sazah-logo.svg`. The silk images in `public/silk/` were rendered from the six brand
 colours by `tools/render_silk.py`.
+
+## The /demo design
+
+`demo/` is a separate app with its own pages, styles and pictures. It never changes the main website.
+
+- It shares four things, so nothing is kept twice: the logo file, the wording, the products and the support
+  pages. What the team saves in the admin appears in both designs, and messages sent from either arrive in
+  the same inbox.
+- `npm run dev:demo` runs it on http://localhost:5174/demo/. `npm run build` puts it in `dist/demo/`.
+- The product pictures in `demo/public/pieces/` are 3D illustrations, not photographs of SAZAH's stock. A photo
+  uploaded in the admin replaces the illustration for that product.
+- The moving hijab is drawn by `demo/src/cloth.js`. Visitors who prefer reduced motion see it still.
+- Search engines are asked not to list it. To remove the demo, delete `demo/` and take `vite build demo`
+  out of the build script in `package.json`.
 
 ## Security notes
 
