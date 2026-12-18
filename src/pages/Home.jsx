@@ -7,6 +7,7 @@ import Icon from '../components/Icon.jsx'
 import Ornament from '../components/Ornament.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import ProductStatus from '../components/ProductStatus.jsx'
+import Seal from '../components/Seal.jsx'
 import { site } from '../content/live.js'
 import { useProducts } from '../content/useProducts.js'
 
@@ -23,7 +24,10 @@ export default function Home() {
       <Hero />
 
       <section className="intro wrap">
-        <img className="intro-image" src="/silk/burgundy-gold.webp" alt="" width="960" height="1200" loading="lazy" />
+        <div className="intro-image">
+          <img src="/silk/burgundy-gold.webp" alt="" width="960" height="1200" loading="lazy" />
+          <Seal />
+        </div>
         <div className="intro-text">
           <h2>{intro.title}</h2>
           <div>
