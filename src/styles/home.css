@@ -1,5 +1,5 @@
 /* Hero */
-.hero { position: relative; isolation: isolate; overflow: clip; min-height: max(100svh, 680px); display: flex; background: url('/silk/hero.webp') center / cover; }
+.hero { position: relative; isolation: isolate; overflow: clip; min-height: max(100svh, 680px); display: flex; flex-direction: column; background: url('/silk/hero.webp') center / cover; }
 .hero-gold {
   --r: clamp(240px, 31vw, 540px);
   position: absolute; inset: 0; z-index: -2; background: url('/silk/hero-gold.webp') center / cover;
@@ -10,7 +10,7 @@
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 58% 85% at 14% 72%, color-mix(in srgb, var(--ivory) 45%, transparent), transparent);
 }
-.hero-body { display: flex; flex-direction: column; justify-content: flex-end; padding-block: 108px clamp(48px, 8vh, 88px); }
+.hero-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-block: 108px clamp(48px, 8vh, 88px); }
 .hero h1 { font-size: clamp(3.3rem, min(9.4vw, 17.5vh), 10rem); line-height: .92; letter-spacing: -.035em; max-width: 7em; margin-left: -.03em; }
 .hero-copy > p { max-width: 29em; margin: clamp(22px, 3.6vh, 40px) 0 clamp(24px, 3.4vh, 36px); font-size: clamp(1.0625rem, 1.35vw, 1.3rem); line-height: 1.5; }
 @media (max-aspect-ratio: 1/1) {
@@ -20,6 +20,15 @@
 }
 
 @media (max-width: 760px) { .hero h1 { font-size: clamp(2.4rem, 13.2vw, 5.5rem); } }
+
+/* Moving strip at the foot of the hero */
+.marquee { overflow: clip; background: var(--midnight); color: var(--ivory); border-block: 1px solid var(--gold); }
+.marquee-track { display: flex; width: max-content; animation: marquee 36s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee ul { display: flex; flex: none; }
+.marquee li { display: flex; align-items: center; flex: none; padding-block: clamp(14px, 1.5vw, 20px); font: 450 clamp(1.25rem, 1.7vw, 1.625rem)/1.2 var(--serif); white-space: nowrap; }
+.marquee svg { flex: none; width: .75em; height: .75em; margin-inline: clamp(22px, 2.4vw, 36px); fill: var(--gold); }
+@keyframes marquee { to { transform: translateX(calc(-100% / var(--copies))); } }
 
 /* Introduction */
 .intro { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 8vw, 136px); align-items: end; padding-block: var(--space); }

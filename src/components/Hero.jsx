@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { site } from '../content/live.js'
 import { ButtonLink } from './Button.jsx'
+import Marquee from './Marquee.jsx'
 
 /** Plain silk, with a soft light that follows the pointer and reveals the gold woven into it. */
 export default function Hero() {
@@ -64,6 +65,7 @@ export default function Hero() {
           </div>
         </div>
       </div>
+      <Marquee />
     </section>
   )
 }

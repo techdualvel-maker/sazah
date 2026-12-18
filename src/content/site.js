@@ -25,6 +25,9 @@ export const contact = {
   ],
 }
 
+// The moving strip at the foot of the home page's opening section.
+export const marquee = ['Hijab', 'Chiffon', 'Abaya', 'Adult Bracelet', 'Child Bracelet', 'Neck Piece']
+
 export const home = {
   pageTitle: 'SAZAH | Hijabs, Jewellery & Modest Accessories',
   meta: 'Discover SAZAH: chiffon, crushed and Malaysian hijabs, graceful bracelets, neck pieces and accessories for modest style and personal expression.',
