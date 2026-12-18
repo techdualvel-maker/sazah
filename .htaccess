@@ -11,9 +11,6 @@ Options -Indexes
   RewriteEngine On
   RewriteBase /
 
-  # The second design lives in its own folder; send /demo there.
-  RewriteRule ^demo$ /demo/ [R=302,L]
-
   # Everything under /api goes to one door, so no other file there can be opened.
   RewriteCond %{REQUEST_URI} !^/api/index\.php$
   RewriteRule ^api(/|$) api/index.php [L]

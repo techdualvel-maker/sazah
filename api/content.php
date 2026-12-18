@@ -30,7 +30,7 @@ function remove(string $table, int $id): never
 function overview(): never
 {
     $count = fn (string $from) => (int) q("SELECT COUNT(*) FROM $from")->fetchColumn();
-    $contact = json_decode((string) q("SELECT value FROM content WHERE section = 'contact'")->fetchColumn(), true) ?: [];
+    $contact = json_decode((string) q("SELECT value FROM content WHERE section = 'contact'")->fetchColumn(), true) ?: seed()['content']['contact'];
     respond([
         'products' => $count('products WHERE published = 1'),
         'productDrafts' => $count('products WHERE published = 0'),
