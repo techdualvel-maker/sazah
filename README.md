@@ -78,7 +78,7 @@ Vite passes `/api` and `/uploads` through to it.
 | `brand-source/sazah-logo-original.png` | The official logo exactly as supplied. Never edited. |
 | `src/assets/brand/sazah-logo.webp` | The same artwork on a transparent background (lossless), used across the site. Made by `tools/lift_logo.py`. |
 | `brand-source/sazah-roundel-original.png` | The round logo exactly as supplied. Never edited. |
-| `src/assets/brand/sazah-roundel.webp` | The round logo cut out along its gold ring, for the turning seal on the home page. Made by `tools/cut_roundel.py`. |
+| `src/assets/brand/sazah-roundel.webp` | The round logo cut out along its gold ring, for the seal on the home page. Made by `tools/cut_roundel.py`. |
 | `public/share.jpg` | The supplied logo, resized, shown when a link to the site is shared. |
 
 If the designer supplies a transparent PNG or SVG, delete `sazah-logo.webp` and save theirs beside it as

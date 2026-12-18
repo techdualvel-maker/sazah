@@ -34,12 +34,12 @@
 .intro { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 8vw, 136px); align-items: end; padding-block: var(--space); }
 .intro-image { position: relative; width: calc(100% + var(--gutter)); margin-left: calc(-1 * var(--gutter)); }
 .intro-image > img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 0 var(--curve) 0 0; }
-/* Round logo over the corner of the silk; it and the words around it turn in opposite directions. */
+/* Round logo over the corner of the silk. It stays upright; only the words around it turn. */
 .seal { --size: clamp(168px, 19vw, 290px); position: absolute; right: calc(var(--size) * -.35); bottom: calc(var(--size) * -.15); width: var(--size); aspect-ratio: 1; border-radius: 50%; background: var(--midnight); box-shadow: inset 0 0 0 1px var(--gold); }
 .seal svg { width: 100%; height: 100%; fill: var(--gold); animation: turn 32s linear infinite reverse; }
 .seal text { font: 500 23px var(--serif); letter-spacing: .06em; fill: var(--ivory); }
-.seal img { position: absolute; inset: 14.5%; width: 71%; height: 71%; animation: turn 32s linear infinite; }
-.seal:hover :is(svg, img) { animation-play-state: paused; }
+.seal img { position: absolute; inset: 14.5%; width: 71%; height: 71%; }
+.seal:hover svg { animation-play-state: paused; }
 @keyframes turn { to { rotate: 360deg; } }
 .intro-text h2 { font-size: clamp(2.6rem, 6vw, 5.8rem); line-height: .99; margin-bottom: clamp(28px, 4vw, 56px); }
 .intro-text > div { width: min(100%, 35em); margin-left: auto; }

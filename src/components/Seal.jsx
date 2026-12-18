@@ -1,7 +1,7 @@
 import { roundelSrc } from '../content/assets.js'
 import { brand } from '../content/site.js'
 
-/** The round logo, turning slowly, inside a midnight ring whose words turn the other way. Decorative. */
+/** The round logo, upright, inside a midnight ring whose words turn slowly around it. Decorative. */
 export default function Seal() {
   if (!roundelSrc) return null
   return (
