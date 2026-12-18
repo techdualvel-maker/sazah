@@ -4,9 +4,9 @@ The public website (React), an admin for SAZAH's team, and a small PHP and MySQL
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Website | `src/` | Home, About, Products, Contact, and Support pages (FAQ, delivery, returns and so on) |
+| Website | `site/` | The live design: Home, Products, About, Contact and Support pages, with WhatsApp enquiries |
 | Admin | `src/admin/`, opened at `/admin` | Sign in, dashboard, products and photos, categories, site wording, support pages, messages, team |
-| Demo design | `demo/`, opened at `/demo` | A second design of the same website, built separately. See [The /demo design](#the-demo-design) |
+| First design | `src/`, opened at `/demo` | The earlier design of the same website, kept for reference |
 | Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
 
 The logo and the six brand colours are fixed in the code and cannot be changed from the admin.
@@ -47,7 +47,7 @@ contact form and admin wait for the database. The same happens if the database i
 
 ```
 npm install
-npm run dev        # the website and admin, on http://localhost:5173
+npm run dev        # the website, on http://localhost:5173
 npm run build      # the complete website, in dist/
 ```
 
@@ -70,7 +70,8 @@ Vite passes `/api` and `/uploads` through to it.
   Size & Care, Privacy and Terms start as private drafts with questions in [square brackets]; the admin
   will not publish a page until every bracket is replaced with SAZAH's real answer.
 - `public/data/products.json` holds the starting products, one per type.
-- Contact details are blank on purpose. Fill them in from the admin under Site content, Contact details.
+- Contact details start from `src/content/site.js`. Change them in the admin under Site content, Contact details.
+  The Instagram and Facebook icons become links once their addresses are saved there.
 
 ## Brand files
 
@@ -86,19 +87,21 @@ If the designer supplies a transparent PNG or SVG, delete `sazah-logo.webp` and 
 `sazah-logo.png` or `sazah-logo.svg`. The silk images in `public/silk/` were rendered from the six brand
 colours by `tools/render_silk.py`.
 
-## The /demo design
+## Two designs, one website
 
-`demo/` is a separate app with its own pages, styles and pictures. It never changes the main website.
+`site/` is the live design. `src/` is the first design, kept at `/demo`, and it also holds the admin.
 
-- It shares four things, so nothing is kept twice: the logo file, the wording, the products and the support
-  pages. What the team saves in the admin appears in both designs, and messages sent from either arrive in
-  the same inbox.
-- `npm run dev:demo` runs it on http://localhost:5174/demo/. `npm run build` puts it in `dist/demo/`.
-- The product pictures in `demo/public/pieces/` are 3D illustrations, not photographs of SAZAH's stock. A photo
+- Both use the same logo file, wording, products, support pages and inbox, so nothing is kept twice. Shared
+  content lives in `src/content/`.
+- `npm run dev` runs the live design on http://localhost:5173; `npm run dev:demo` runs the first design on
+  http://localhost:5174/demo and the admin on http://localhost:5174/admin.
+- `npm run build` writes the first design's page to `dist/demo.html` and the live one to `dist/index.html`.
+  `server/app.php` chooses between them. Search engines are asked to list only the live design.
+- "Enquire about this piece" opens a form. Sending it opens WhatsApp with the product name and answers typed
+  in, and saves a copy under Messages. The number comes from Contact details in the admin.
+- The product pictures in `site/public/pieces/` are 3D illustrations, not photographs of SAZAH's stock. A photo
   uploaded in the admin replaces the illustration for that product.
-- The moving hijab is drawn by `demo/src/cloth.js`. Visitors who prefer reduced motion see it still.
-- Search engines are asked not to list it. To remove the demo, delete `demo/` and take `vite build demo`
-  out of the build script in `package.json`.
+- The moving hijab is drawn by `site/src/cloth.js`. Visitors who prefer reduced motion see it still.
 
 ## Security notes
 
@@ -111,8 +114,9 @@ blocks the settings, database and tool files. Admin pages are hidden from search
 
 ```
 src/content/      wording, support pages, live-content loading
-src/components/   header, footer, hero, buttons, icons, product views, rich text
-src/pages/        Home, About, Products, Contact, Support
+site/src/         the live design: pages, parts, the moving cloth, styles
+src/components/   first design: header, footer, hero, buttons, icons, product views, rich text
+src/pages/        first design: Home, About, Products, Contact, Support
 src/admin/        the admin screens
 src/styles/       base.css holds the six brand colours and type; one file per area
 server/app.php    serves every page with its own title, description and current content

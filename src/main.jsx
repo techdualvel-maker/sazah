@@ -35,7 +35,7 @@ const router = createBrowserRouter([
   },
   // Loaded only when someone opens /admin, so visitors never download it.
   { path: '/admin/*', lazy: () => import('./admin/index.jsx'), HydrateFallback: Blank },
-])
+], { basename: inAdmin ? '/' : '/demo' }) // this design is kept at /demo; the admin serves both
 
 if (!inAdmin) await loadSite()
 document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())

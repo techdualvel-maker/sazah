@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import logo from '../../src/assets/brand/sazah-logo.webp' // the official file, used exactly as it is
 import { site } from '../../src/content/live.js'
+import { callLink, whatsapp } from './contact.js'
+import { pieces } from './pieces.js'
+import Social, { Mark } from './parts/Social.jsx'
+
+const order = ['/', '/products', '/about', '/contact']
+const nav = () => [...site.nav].sort((a, b) => order.indexOf(a.to) - order.indexOf(b.to))
 
 export const Logo = () => <img className="logo" src={logo} width="1197" height="604" alt={`${site.brand.name}, ${site.brand.tagline}`} />
 
@@ -32,7 +38,7 @@ function Header() {
     return () => wide.removeEventListener('change', close)
   }, [])
 
-  const links = site.nav.map(({ to, label }) => (
+  const links = nav().map(({ to, label }) => (
     <NavLink key={to} to={to} end={to === '/'} viewTransition onClick={() => menu.current?.close()}>{label}</NavLink>
   ))
   return (
@@ -52,30 +58,40 @@ function Header() {
 }
 
 function Footer() {
-  const { brand, contact, nav, support } = site
-  const social = contact.social.filter((s) => s.url)
+  const { brand, contact, support } = site
   return (
     <footer className="footer">
       <div className="wrap">
         <Logo />
         <nav aria-label="Footer">
-          <ul>{nav.map(({ to, label }) => <li key={to}><Link to={to} viewTransition>{label}</Link></li>)}</ul>
+          <ul>{nav().map(({ to, label }) => <li key={to}><Link to={to} viewTransition>{label}</Link></li>)}</ul>
         </nav>
         <nav aria-label="Support">
           <ul>{support.map((p) => <li key={p.slug}><Link to={`/support/${p.slug}`} viewTransition>{p.title}</Link></li>)}</ul>
         </nav>
-        {(contact.email || contact.phone || contact.address || social.length > 0) && (
+        <div className="footer-contact">
           <ul>
+            {contact.phone && <li><a href={callLink(contact.phone)}>{contact.phone}</a></li>}
             {contact.email && <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
-            {contact.phone && <li><a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a></li>}
             {contact.address && <li>{contact.address}</li>}
-            {social.map(({ label, url }) => <li key={label}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>)}
           </ul>
-        )}
-        <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+          <Social />
+        </div>
+        <div className="footer-base">
+          <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+          <p>Powered by <a href="https://www.dualvel.com" target="_blank" rel="noopener">DualVel</a></p>
+        </div>
       </div>
     </footer>
   )
+}
+
+/** Always at hand, bottom right. On a product's page the message names that product. */
+function Chat() {
+  const slug = useLocation().pathname.match(/^\/products\/([^/]+)/)?.[1]
+  const piece = pieces().find((p) => p.slug === slug)
+  const to = whatsapp(piece ? `Hello SAZAH, I would like to know more about *${piece.name}*.` : 'Hello SAZAH, I would like to know more about your collection.')
+  return to && <a className="chat" href={to} target="_blank" rel="noreferrer" aria-label="Chat with SAZAH on WhatsApp"><Mark name="WhatsApp" size={32} /></a>
 }
 
 export default function Shell() {
@@ -85,7 +101,8 @@ export default function Shell() {
       <Header />
       <main id="main" tabIndex={-1}><Outlet /></main>
       <Footer />
-      <ScrollRestoration />
+      <Chat />
+      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} />
     </>
   )
 }

@@ -14,14 +14,16 @@ export const nav = [
   { to: '/contact', label: 'Contact' },
 ]
 
-// Left blank on purpose. Fill these in from the admin, under Site content.
+// The starting details. Change them in the admin, under Site content, Contact details.
+// Instagram and Facebook are waiting for SAZAH's page addresses.
 export const contact = {
-  email: '',
-  phone: '',
+  email: 'hello.sazahoffical@gmail.com',
+  phone: '+91 8148060298',
   address: '',
   social: [
     { label: 'Instagram', url: '' },
-    { label: 'WhatsApp', url: '' },
+    { label: 'Facebook', url: '' },
+    { label: 'WhatsApp', url: 'https://wa.me/918148060298' },
   ],
 }
 

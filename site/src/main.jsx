@@ -12,7 +12,7 @@ import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import Support from './pages/Support.jsx'
 
-// The same addresses as the main site, under /demo, so links saved in the admin work in both.
+// The same addresses as the first design at /demo, so links saved in the admin work in both.
 const router = createBrowserRouter([
   {
     element: <Shell />,
@@ -26,10 +26,10 @@ const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-], { basename: '/demo' })
+])
 
 await loadSite()
-document.querySelector('[data-static]')?.remove()
+document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode><RouterProvider router={router} /></StrictMode>,

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { site } from '../../../src/content/live.js'
+import { callLink, sendMessage } from '../contact.js'
 import { pieces } from '../pieces.js'
+import Social from '../parts/Social.jsx'
 import { HelpNav } from './Support.jsx'
 
-/** Sends to the same inbox as the main site: messages appear in the admin, under Messages. */
 export default function Contact() {
   const [params] = useSearchParams()
   const piece = pieces().find((p) => p.slug === params.get('piece'))
@@ -15,19 +16,9 @@ export default function Contact() {
     event.preventDefault()
     const form = event.currentTarget
     setState({ status: 'sending' })
-    try {
-      const reply = await fetch('/api/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), piece: piece?.slug ?? '' }),
-      })
-      const result = await reply.json()
-      if (reply.ok) return setState({ status: 'sent' })
-      setState({ status: 'error', message: result.error, field: result.field })
-      form.elements[result.field]?.focus()
-    } catch {
-      setState({ status: 'error', message: 'Your message could not be sent. Check your connection and try again.' })
-    }
+    const problem = await sendMessage({ ...Object.fromEntries(new FormData(form)), piece: piece?.slug ?? '' })
+    setState(problem ? { status: 'error', ...problem } : { status: 'sent' })
+    form.elements[problem?.field]?.focus()
   }
   const field = (name) => ({
     id: `contact-${name}`, name,
@@ -62,10 +53,11 @@ export default function Contact() {
         {(email || phone || address) && (
           <dl>
             {email && <div><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
-            {phone && <div><dt>Phone</dt><dd><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></dd></div>}
+            {phone && <div><dt>Phone</dt><dd><a href={callLink(phone)}>{phone}</a></dd></div>}
             {address && <div><dt>Address</dt><dd>{address}</dd></div>}
           </dl>
         )}
+        <Social />
       </div>
     </section>
   )

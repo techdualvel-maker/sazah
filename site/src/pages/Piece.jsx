@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { site } from '../../../src/content/live.js'
 import { FABRICS } from '../cloth.js'
 import { categories, inCategory, pictureOf, pieces, WALLS } from '../pieces.js'
-import { Button } from '../Shell.jsx'
 import { Colours } from '../parts/Choices.jsx'
+import Enquire from '../parts/Enquire.jsx'
 import Hung from '../parts/Hung.jsx'
 import LiveCloth from '../parts/LiveCloth.jsx'
 
@@ -53,7 +52,7 @@ function View({ piece }) {
               ? 'A moving illustration in SAZAH’s six colours. Ask us which colours this hijab comes in.'
               : 'An illustration. Photographs of the real piece will follow.'}</p>
           )}
-          {(site.connected || site.contact.email) && <Button to={`/contact?piece=${piece.slug}`}>Enquire about this piece</Button>}
+          <Enquire piece={piece} />
         </div>
       </article>
       {others.length > 0 && (

@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { site } from '../../../src/content/live.js'
 import { categories, inCategory } from '../pieces.js'
 import Hung from '../parts/Hung.jsx'
@@ -8,6 +8,7 @@ export default function Collection() {
   const [params, setParams] = useSearchParams()
   const all = categories()
   const chosen = all.find((c) => c.slug === params.get('category')) ?? null
+  if (params.get('piece')) return <Navigate to={`/products/${params.get('piece')}`} replace /> // links from the admin and the first design
   const pick = (slug) => setParams(slug ? { category: slug } : {}, { replace: true, preventScrollReset: true })
 
   return (

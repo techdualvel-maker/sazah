@@ -1,7 +1,7 @@
-@font-face { font-family: Ysabeau; src: url('./fonts/ysabeau-latin-wght-normal.woff2') format('woff2'); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: 'Ysabeau Office'; src: url('./fonts/ysabeau-office-latin-wght-normal.woff2') format('woff2'); font-weight: 1 1000; font-display: swap; }
 
 :root {
-  /* The six approved SAZAH colours, exactly as on the main site. */
+  /* The six approved SAZAH colours, exactly as supplied. */
   --ivory: #F4EBDD;
   --gold: #C6A66B;
   --midnight: #29394D;
@@ -31,7 +31,7 @@
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; background: var(--ivory); }
-body { margin: 0; color: var(--charcoal); font: 480 1.1875rem/1.5 Ysabeau, Optima, Candara, sans-serif; font-feature-settings: 'lnum'; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; color: var(--charcoal); font: 480 1.1875rem/1.5 'Ysabeau Office', Optima, Candara, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
 ul { list-style: none; }
 fieldset { border: 0; }
@@ -100,7 +100,7 @@ h3 { font-size: clamp(1.5rem, 1.9vw, 1.8rem); font-weight: 560; line-height: 1.1
 .counter { background: var(--ivory); color: var(--charcoal); }
 .counter .wrap { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px clamp(32px, 5vw, 100px); min-height: 108px; padding-block: 14px; }
 
-.counter .wrap > .go { justify-self: end; white-space: nowrap; }
+.counter .wrap > .go { justify-self: end; margin-right: 76px; /* clear of the WhatsApp button */ white-space: nowrap; }
 .choice { display: flex; flex-wrap: wrap; align-items: center; }
 .choice legend { float: left; padding: 0; width: 100%; font-size: 1.0625rem; line-height: 1.3; }
 .choice legend b { margin-left: 6px; font-weight: 620; }
@@ -255,19 +255,50 @@ h3 { font-size: clamp(1.5rem, 1.9vw, 1.8rem); font-weight: 560; line-height: 1.1
 .rich ul { display: grid; gap: 4px; padding-left: 20px; list-style: disc; }
 .rich li::marker { color: var(--burgundy); }
 .help form { display: grid; gap: 26px; width: 100%; max-width: 40rem; justify-items: start; }
-.help label { display: grid; gap: 6px; width: 100%; font-weight: 600; }
-.help :is(input, textarea) { width: 100%; padding: 12px 14px; border: 1.5px solid var(--midnight); border-radius: 0; background: transparent; color: inherit; font: inherit; font-weight: 480; }
+:is(.help, .enquire) label { display: grid; gap: 6px; width: 100%; font-weight: 600; }
+:is(.help, .enquire) :is(input, textarea) { width: 100%; padding: 12px 14px; border: 1.5px solid var(--midnight); border-radius: 0; background: transparent; color: inherit; font: inherit; font-weight: 480; }
 .help [aria-invalid] { border-color: var(--burgundy); border-width: 2px; }
-.help textarea { resize: vertical; }
+::placeholder { color: inherit; opacity: .68; }
+:is(.help, .enquire) textarea { resize: vertical; }
 .form-error { font-weight: 620; }
 .trap { position: absolute !important; left: -9999px; }
 
 .footer { border-top: 1px solid var(--gold); }
-.footer .wrap { display: grid; grid-template-columns: 1.8fr 1fr 1fr auto; gap: 40px clamp(32px, 5vw, 90px); align-items: start; padding-block: clamp(48px, 5vw, 80px) 32px; }
+.footer .wrap { display: grid; grid-template-columns: 1.7fr .8fr 1.1fr auto; gap: 40px clamp(32px, 5vw, 90px); align-items: start; padding-block: clamp(48px, 5vw, 80px) 32px; }
 .footer .logo { width: min(340px, 100%); }
 .footer li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 560; text-decoration: none; overflow-wrap: anywhere; }
 .footer li a:hover { text-decoration: underline; text-decoration-color: var(--burgundy); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.footer p { grid-column: 1 / -1; font-size: 1.0625rem; }
+.footer-contact .social { margin: 10px 0 0 -12px; }
+.footer-base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; padding-right: 76px; font-size: 1.0625rem; }
+.footer-base a { display: inline-block; padding-block: 8px; font-weight: 620; text-decoration-color: var(--burgundy); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.footer-base a:hover { color: var(--burgundy); }
+.footer-base p { padding-block: 8px; }
+.footer-base p:last-child { padding-block: 0; }
+
+.social { display: flex; margin-left: -12px; }
+.social :is(a, span) { display: grid; place-items: center; width: 48px; height: 48px; color: var(--midnight); transition: color .3s; }
+.footer .social a { display: grid; }
+.social a:hover { color: var(--burgundy); }
+
+/* WhatsApp's own green, so it is recognised at a glance. */
+.chat { position: fixed; z-index: 9; right: max(24px, env(safe-area-inset-right, 0px)); bottom: max(22px, env(safe-area-inset-bottom, 0px)); display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: #25D366; color: #fff; box-shadow: 0 8px 22px -6px rgb(20 16 16 / .5); transition: translate .45s var(--ease); }
+.chat:hover { translate: 0 -4px; }
+.chat:focus-visible { outline: 3px solid var(--midnight); }
+
+/* Enquiry popup */
+.enquire { width: min(600px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; background: var(--ivory); color: var(--charcoal); overscroll-behavior: contain; }
+.enquire::backdrop { background: rgb(41 38 37 / .62); }
+.enquire::before { content: ''; display: block; height: 14px; background: var(--rail); }
+.enquire-body { position: relative; padding: clamp(24px, 4vw, 40px); }
+.enquire-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 48px; height: 48px; }
+.enquire-close svg { transition: rotate .5s var(--ease); }
+.enquire-close:hover svg { rotate: 90deg; }
+.enquire h2 { padding-right: 40px; font-size: clamp(2.2rem, 5vw, 3rem); }
+.enquire h2 + p { margin-top: 8px; }
+.enquire form { display: grid; gap: 18px; margin-top: 24px; justify-items: start; }
+.enquire-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; }
+.enquire .button { gap: 12px; }
+.enquire-done .button { margin-top: 24px; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }
 
@@ -325,6 +356,11 @@ h3 { font-size: clamp(1.5rem, 1.9vw, 1.8rem); font-weight: 560; line-height: 1.1
   .footer .wrap { grid-template-columns: 1fr 1fr; }
   .footer .logo { grid-column: 1 / -1; width: 240px; }
   .footer .wrap > .logo { justify-self: start; }
+  .footer-contact { grid-column: 1 / -1; }
+  .footer-base { display: grid; }
+  .chat { right: 16px; bottom: 16px; width: 58px; height: 58px; }
+  .counter .wrap > .go { margin-right: 0; }
+  .enquire-pair { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; scroll-behavior: auto !important; }
