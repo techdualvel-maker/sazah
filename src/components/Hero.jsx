@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { site } from '../content/live.js'
 import { ButtonLink } from './Button.jsx'
-import Logo from './Logo.jsx'
 
 /** Plain silk, with a soft light that follows the pointer and reveals the gold woven into it. */
 export default function Hero() {
@@ -56,9 +55,6 @@ export default function Hero() {
     <section className="hero" ref={root}>
       <div className="hero-gold" aria-hidden="true" />
       <div className="hero-body wrap">
-        <div className="hero-brand">
-          <Logo />
-        </div>
         <div className="hero-copy">
           <h1>{title}</h1>
           <p>{text}</p>

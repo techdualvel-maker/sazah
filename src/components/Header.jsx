@@ -9,8 +9,6 @@ export default function Header() {
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const menu = useRef(null)
-  // The hero already carries the logo at full size, so the header waits its turn.
-  const quiet = pathname === '/' && !scrolled
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > window.innerHeight * (pathname === '/' ? 0.35 : 0.03))
@@ -36,7 +34,7 @@ export default function Header() {
 
   return (
     <header className={`header${scrolled ? ' is-scrolled' : ''}`}>
-      <Link className={`header-logo${quiet ? ' is-quiet' : ''}`} to="/" viewTransition aria-label="SAZAH home"><Logo /></Link>
+      <Link className="header-logo" to="/" viewTransition aria-label="SAZAH home"><Logo /></Link>
       <nav className="header-nav" aria-label="Main">{links}</nav>
       <button className="menu-button" type="button" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>Menu</button>
       <dialog className="menu" ref={menu} aria-label="Menu">
