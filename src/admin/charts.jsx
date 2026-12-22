@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-const MARK = '#9a7020' // one measure, one colour: a deeper step of the brand gold, readable on white
-const DEVICES = { mobile: ['Mobile', '#3a6cab'], tablet: ['Tablet', '#c08a24'], desktop: ['Desktop', '#b0454b'] }
+const MARK = '#29394D' // one measure, one colour: Midnight Blue, the website's solid colour
+// Three brand colours, each with the text colour that reads on it.
+const DEVICES = { mobile: ['Mobile', '#29394D', '#F4EBDD'], tablet: ['Tablet', '#C6A66B', '#292625'], desktop: ['Desktop', '#A65D60', '#F4EBDD'] }
 const number = (n) => n.toLocaleString('en-IN')
 const name = (day, long) => new Date(`${day}T12:00:00`).toLocaleDateString('en-IN', long ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' })
 
@@ -65,14 +66,14 @@ export function PerDay({ rows, measure, unit }) {
               d={`M${x(i) - bar / 2} ${y(0)}V${y(v) + 4}q0 -4 4 -4h${Math.max(0, bar - 8)}q4 0 4 4V${y(0)}z`} />
           )) : (
             <>
-              <path d={`${line}L${x(rows.length - 1)} ${y(0)}L${x(0)} ${y(0)}z`} fill={MARK} opacity=".1" />
+              <path d={`${line}L${x(rows.length - 1)} ${y(0)}L${x(0)} ${y(0)}z`} fill="#C6A66B" opacity=".28" />
               <path d={line} fill="none" stroke={MARK} strokeWidth="2" strokeLinejoin="round" />
             </>
           )}
           {shown !== null && !bars && (
             <>
               <line x1={x(shown)} x2={x(shown)} y1={top} y2={y(0)} className="axis" />
-              <circle cx={x(shown)} cy={y(values[shown])} r="5" fill={MARK} stroke="#fff" strokeWidth="2" />
+              <circle cx={x(shown)} cy={y(values[shown])} r="5" fill={MARK} stroke="#F4EBDD" strokeWidth="2" />
             </>
           )}
         </svg>
@@ -103,7 +104,7 @@ export function Ranked({ rows, empty, code }) {
       {shown.map((r) => (
         <li key={r.label}>
           <span className={code ? 'is-code' : undefined}>{r.label}</span><strong>{number(r.value)}</strong>
-          <i><b style={{ width: `${Math.max(2, (r.value / most) * 100)}%`, background: MARK }} /></i>
+          <i><b style={{ width: `${Math.max(2, (r.value / most) * 100)}%` }} /></i>
         </li>
       ))}
     </ul>
@@ -118,7 +119,7 @@ export function Devices({ rows }) {
   return (
     <>
       <div className="a-split" aria-hidden="true">
-        {Object.entries(DEVICES).filter(([key]) => value(key)).map(([key, [, colour]]) => <i key={key} style={{ width: `${share(key)}%`, background: colour }}>{share(key) >= 14 && `${Math.round(share(key))}%`}</i>)}
+        {Object.entries(DEVICES).filter(([key]) => value(key)).map(([key, [, colour, text]]) => <i key={key} style={{ width: `${share(key)}%`, background: colour, color: text }}>{share(key) >= 14 && `${Math.round(share(key))}%`}</i>)}
       </div>
       <ul className="a-legend">
         {Object.entries(DEVICES).map(([key, [label, colour]]) => (
