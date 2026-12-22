@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { api } from './api.js'
-import { DeleteButton, Field, Heading, Loading, Mover, SaveBar, moved, useForm, useLoad } from './parts.jsx'
+import { Plus } from 'lucide-react'
+import { DeleteButton, Field, Loading, Mover, SaveBar, moved, useForm, useLoad } from './parts.jsx'
 
+/** Categories and their types, shown as a tab of Product management. */
 export default function Categories() {
   const { data, error, reload, setData } = useLoad('categories')
   const [open, setOpen] = useState(null)
   const [problem, setProblem] = useState('')
-  if (!data) return <><Heading title="Categories" /><Loading error={error} reload={reload} /></>
+  if (!data) return <Loading error={error} reload={reload} />
 
   async function move(from, to) {
     const next = moved(data, from, to)
@@ -18,23 +20,27 @@ export default function Categories() {
 
   return (
     <>
-      <Heading title="Categories">{open === null && <button type="button" className="button" onClick={() => setOpen('new')}>Add a category</button>}</Heading>
-      <p className="a-intro">Categories and their types are the filters on the Products page.</p>
       {problem && <p className="a-alert" role="alert">{problem}</p>}
-      {open === 'new' && <Editor onSaved={done} onCancel={() => setOpen(null)} />}
-      <ul className="a-rows">
+      <section className="a-card">
+        <header>
+          <div><h2>Categories ({data.length})</h2><p>Categories and their types are the filters on the Products page, in this order.</p></div>
+          {open === null && <button type="button" className="button is-small" onClick={() => setOpen('new')}><Plus size={16} aria-hidden="true" />Add category</button>}
+        </header>
+        {open === 'new' && <Editor onSaved={done} onCancel={() => setOpen(null)} />}
+        <ul className="a-rows">
         {data.map((c, i) => (
           <li key={c.id}>
             {open === c.id ? <Editor category={c} onSaved={done} onCancel={() => setOpen(null)} onDeleted={() => { setOpen(null); reload() }} /> : (
               <div className="a-row">
                 <div><span className="a-strong">{c.name}</span><small>{c.types.join(', ')}</small></div>
-                <button type="button" className="a-link" aria-label={`Edit ${c.name}`} disabled={open !== null} onClick={() => setOpen(c.id)}>Edit</button>
+                <button type="button" className="button is-outline is-small" aria-label={`Edit ${c.name}`} disabled={open !== null} onClick={() => setOpen(c.id)}>Edit</button>
                 <Mover name={c.name} index={i} count={data.length} onMove={move} />
               </div>
             )}
           </li>
         ))}
-      </ul>
+        </ul>
+      </section>
     </>
   )
 }
@@ -55,7 +61,7 @@ function Editor({ category, onSaved, onCancel, onDeleted }) {
   }
 
   return (
-    <form className="a-panel" onSubmit={submit} noValidate>
+    <form className="a-panel is-inline" onSubmit={submit} noValidate>
       <Field label="Name" path="name" form={form} maxLength={80} value={v.name} onChange={(e) => set({ name: e.target.value })} />
       <Field label="Introduction" path="text" form={form} as="textarea" rows={2} maxLength={300} value={v.text} onChange={(e) => set({ text: e.target.value })} />
       <fieldset className="a-fieldset">

@@ -1,4 +1,5 @@
 import * as built from './site.js'
+import { merged, settings } from './settings.js'
 import { supportPages } from './support.js'
 
 /**
@@ -12,14 +13,18 @@ export const site = {
   about: built.about,
   products: built.products,
   contact: built.contact,
+  ...settings,
+  alts: {}, // descriptions of uploaded photos, set once in Media
   support: supportPages.filter((p) => p.published),
   items: null, // null means "read products.json"
   connected: false,
 }
 
 function apply(data) {
-  const { content, categories, products, pages } = data
-  for (const section of ['home', 'about', 'contact']) if (content[section]) site[section] = content[section]
+  const { content, categories, products, pages, alts } = data
+  for (const section of ['home', 'about', 'contact']) if (content[section]) site[section] = merged(built[section], content[section])
+  for (const section of Object.keys(settings)) site[section] = merged(settings[section], content[section])
+  site.alts = alts ?? {}
   site.products = { ...site.products, ...content.products, categories }
   site.support = pages
   site.items = products

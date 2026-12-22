@@ -58,5 +58,6 @@ export async function uploadPhoto(file) {
   }
   const form = new FormData()
   form.append('photo', photo, 'photo')
+  form.append('name', file.name ?? '')
   return api('POST', 'upload', form)
 }

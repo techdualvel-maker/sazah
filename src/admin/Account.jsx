@@ -16,7 +16,7 @@ export default function Account({ user }) {
   )
 }
 
-function Password() {
+export function Password() {
   const form = useForm(noPassword)
   const bind = (name) => ({ path: name, form, type: 'password', value: form.values[name], onChange: (e) => form.set({ [name]: e.target.value }) })
   const submit = (event) => {
@@ -24,18 +24,18 @@ function Password() {
     form.save(async (values) => { await api('POST', 'password', values); return noPassword })
   }
   return (
-    <section>
-      <h2>Change your password</h2>
-      <form className="a-panel" onSubmit={submit} noValidate>
+    <section className="a-card">
+      <header><div><h2>Change your password</h2><p>Your other devices will be signed out.</p></div></header>
+      <form className="a-card-body a-stack" onSubmit={submit} noValidate>
         <Field label="Current password" autoComplete="current-password" {...bind('current')} />
-        <Field label="New password" autoComplete="new-password" maxLength={72} hint="At least 12 characters. Your other devices will be signed out." {...bind('password')} />
+        <Field label="New password" autoComplete="new-password" maxLength={72} hint="At least 12 characters." {...bind('password')} />
         <SaveBar form={form} label="Change password" />
       </form>
     </section>
   )
 }
 
-function Team({ me }) {
+export function Team({ me }) {
   const { data, error, reload, setData } = useLoad('users')
   const form = useForm(noPerson)
   const bind = (name) => ({ path: name, form, value: form.values[name], onChange: (e) => form.set({ [name]: e.target.value }) })
@@ -44,8 +44,8 @@ function Team({ me }) {
     form.save(async (values) => { setData(await api('POST', 'users', values)); return noPerson })
   }
   return (
-    <section>
-      <h2>People who can sign in</h2>
+    <section className="a-card">
+      <header><div><h2>People who can sign in</h2><p>Editors can change everything except the team.</p></div></header>
       {!data ? <Loading error={error} reload={reload} /> : (
         <ul className="a-rows">
           {data.map((u) => (
@@ -62,7 +62,7 @@ function Team({ me }) {
           ))}
         </ul>
       )}
-      <form className="a-panel" onSubmit={submit} noValidate>
+      <form className="a-panel is-inline" onSubmit={submit} noValidate>
         <h3>Add someone</h3>
         <Field label="Name" autoComplete="off" maxLength={80} {...bind('name')} />
         <Field label="Email" type="email" autoComplete="off" {...bind('email')} />

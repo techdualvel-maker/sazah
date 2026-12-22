@@ -12,16 +12,17 @@ export const HelpNav = () => (
 
 export default function Support() {
   const { slug } = useParams()
+  const copy = site.supportPage
   const page = site.support.find((p) => p.slug === slug)
   if (slug && !page) return <Navigate to="/support" replace />
   return (
     <section className="help wrap">
-      <title>{`${page?.title ?? 'Support'} | SAZAH`}</title>
-      <meta name="description" content={page?.meta || 'Answers and helpful information from SAZAH.'} />
-      <h1>{page?.title ?? 'How Can We Help?'}</h1>
+      <title>{page ? `${page.title} | SAZAH` : copy.pageTitle}</title>
+      <meta name="description" content={page?.meta || copy.meta} />
+      <h1>{page?.title ?? copy.title}</h1>
       <HelpNav />
       <div className="help-body">
-        {page ? <RichText text={page.body} /> : <p>Choose a topic, or send us a message and we will reply by email.</p>}
+        {page ? <RichText text={page.body} /> : <p>{copy.text}</p>}
         <Button to="/contact">Contact SAZAH</Button>
       </div>
     </section>

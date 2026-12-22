@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
+import { site } from '../../../src/content/live.js'
 import { FABRICS } from '../cloth.js'
 import { categories, inCategory, pictureOf, pieces, WALLS } from '../pieces.js'
 import { Colours } from '../parts/Choices.jsx'
@@ -49,15 +50,15 @@ function View({ piece }) {
           {live && <Colours value={tone} onPick={setTone} />}
           {!piece.image && (
             <p className="piece-note">{live
-              ? 'A moving illustration in SAZAH’s six colours. Ask us which colours this hijab comes in.'
-              : 'An illustration. Photographs of the real piece will follow.'}</p>
+              ? site.productPage.moving
+              : site.productPage.drawn}</p>
           )}
           <Enquire piece={piece} />
         </div>
       </article>
       {others.length > 0 && (
         <section className="more" aria-labelledby="more-title">
-          <h2 id="more-title" className="wrap">Further Along the Rail</h2>
+          <h2 id="more-title" className="wrap">{site.productPage.more}</h2>
           <ul>
             {others.map((p) => (
               <li key={p.slug}><Link to={`/products/${p.slug}`} viewTransition><Hung piece={p} /><strong>{p.name}</strong></Link></li>

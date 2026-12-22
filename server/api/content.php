@@ -35,11 +35,10 @@ function overview(): never
         'products' => $count('products WHERE published = 1'),
         'productDrafts' => $count('products WHERE published = 0'),
         'withoutPhoto' => $count("products WHERE image = ''"),
-        'newMessages' => $count("messages WHERE status = 'new'"),
+        'newLeads' => $count('messages WHERE seen = 0'),
         'pages' => $count('pages WHERE published = 1'),
         'draftPages' => q('SELECT id, title FROM pages WHERE published = 0 ORDER BY position, id')->fetchAll(),
         'hasContact' => ($contact['email'] ?? '') !== '' || ($contact['phone'] ?? '') !== '',
-        'latest' => array_map('message_out', q('SELECT * FROM messages ORDER BY created_at DESC, id DESC LIMIT 4')->fetchAll()),
     ]);
 }
 
@@ -59,12 +58,66 @@ function conform(mixed $value, mixed $shape, string $path): mixed
         return $result;
     }
     $key = substr((string) strrchr($path, '.'), 1);
+    if ($key === 'image') {
+        return follow($value, 'photo', $path);
+    }
     $address = $key === 'address';
     $clean = text([$path => $value ?? ''], $path, 'This field', $address ? 300 : 600, required: !str_starts_with($path, 'contact.'), multiline: $address);
-    if ($clean !== '' && $key === 'url' && !preg_match('~^https://[^\s"<>]+$~i', $clean)) {
+    if ($clean !== '' && in_array($key, ['url', 'map'], true) && !preg_match('~^https://[^\s"<>]+$~i', $clean)) {
         throw new Problem(422, 'Start the link with https://', $path);
     }
     if ($clean !== '' && $path === 'contact.email' && !filter_var($clean, FILTER_VALIDATE_EMAIL)) {
+        throw new Problem(422, 'Enter a valid email address.', $path);
+    }
+    return $clean;
+}
+
+/** Checks a setting against its rule from src/content/settings.js, where the rules are explained. */
+function follow(mixed $value, mixed $rule, string $path): mixed
+{
+    if (is_array($rule)) {
+        $result = [];
+        if (isset($rule['list'])) {
+            foreach (array_slice(is_array($value) ? array_values($value) : [], 0, $rule['max']) as $i => $row) {
+                $result[] = follow($row, $rule['list'], "$path.$i");
+            }
+            return $result;
+        }
+        foreach ($rule as $key => $inner) {
+            $result[$key] = follow(is_array($value) ? ($value[$key] ?? null) : null, $inner, "$path.$key");
+        }
+        return $result;
+    }
+    [$kind, $limit, $most] = array_pad(explode(':', $rule, 3), 3, '');
+    $required = str_ends_with($kind, '!');
+    $kind = rtrim($kind, '!');
+    if ($kind === 'bool') {
+        return $value === true;
+    }
+    if ($kind === 'int') {
+        return max((int) $limit, min((int) $most, is_numeric($value) ? (int) $value : (int) $most));
+    }
+    if ($kind === 'pick') {
+        $options = explode('|', $limit);
+        return in_array($value, $options, true) ? $value : $options[0];
+    }
+    $clean = text([$path => $value ?? ''], $path, 'This field', ctype_digit($limit) ? (int) $limit : 300, $required, $kind === 'long');
+    if ($clean === '') {
+        return '';
+    }
+    [$pattern, $message] = match ($kind) {
+        'https' => ['~^https://[^\s"<>]+$~i', 'Start the link with https://'],
+        'link' => ['~^(/(?!/)[^\s"<>]*|https://[^\s"<>]+)$~i', 'Use an address on this website, such as /products, or a full link starting with https://'],
+        'path' => ['~^/(?!/)[^\s"<>?#]*$~', 'Use an address on this website, such as /old-page'],
+        'photo' => ['~^/(uploads|pieces)/[A-Za-z0-9_/-]+\.webp$~', 'Choose the picture again.'],
+        'colour' => ['~^#[0-9a-f]{6}$~i', 'Choose a colour.'],
+        'code' => ['~^[A-Za-z0-9_-]+$~', 'Use only the code itself: letters, digits, - and _.'],
+        default => [null, ''],
+    };
+    if ($pattern && !preg_match($pattern, $clean)) {
+        throw new Problem(422, $message, $path);
+    }
+    if ($kind === 'email' && !filter_var($clean, FILTER_VALIDATE_EMAIL)) {
         throw new Problem(422, 'Enter a valid email address.', $path);
     }
     return $clean;
@@ -76,18 +129,19 @@ function content_list(): never
     foreach (q('SELECT section, value FROM content') as $row) {
         $saved[$row['section']] = json_decode($row['value'], true);
     }
-    respond(['original' => seed()['content'], 'saved' => (object) $saved]);
+    respond(['original' => seed()['content'] + seed()['settings'], 'saved' => (object) $saved]);
 }
 
 function content_save(string $section): never
 {
-    $shape = seed()['content'][$section] ?? throw new Problem(404, 'That page does not exist.');
+    $rule = seed()['rules'][$section] ?? null;
+    $shape = seed()['content'][$section] ?? seed()['settings'][$section] ?? throw new Problem(404, 'That page does not exist.');
     $data = body();
     if (($data['reset'] ?? false) === true) {
         q('DELETE FROM content WHERE section = ?', [$section]);
         respond($shape);
     }
-    $value = conform($data['value'] ?? null, $shape, $section);
+    $value = $rule ? follow($data['value'] ?? null, $rule, $section) : conform($data['value'] ?? null, $shape, $section);
     q('INSERT INTO content (section, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)', [$section, encode($value)]);
     respond($value);
 }
@@ -125,42 +179,4 @@ function page_save(int $id): never
         $id = (int) db()->lastInsertId();
     }
     respond(page_out(q('SELECT * FROM pages WHERE id = ?', [$id])->fetch()));
-}
-
-/* ---------- Messages ---------- */
-
-/** Stored in UTC; sent so the browser can show local time. */
-function iso(?string $datetime): ?string
-{
-    return $datetime ? str_replace(' ', 'T', $datetime) . 'Z' : null;
-}
-
-function message_out(array $row): array
-{
-    return [
-        'id' => (int) $row['id'], 'name' => $row['name'], 'email' => $row['email'], 'phone' => $row['phone'],
-        'product' => $row['product'], 'message' => $row['message'], 'status' => $row['status'], 'createdAt' => iso($row['created_at']),
-    ];
-}
-
-function messages_list(): never
-{
-    $status = in_array($_GET['status'] ?? '', ['new', 'read', 'done'], true) ? $_GET['status'] : null;
-    $skip = (max(1, min(10000, (int) ($_GET['page'] ?? 1))) - 1) * 30;
-    $where = $status ? 'WHERE status = ?' : '';
-    $args = $status ? [$status] : [];
-    respond([
-        'total' => (int) q("SELECT COUNT(*) FROM messages $where", $args)->fetchColumn(),
-        'items' => array_map('message_out', q("SELECT * FROM messages $where ORDER BY created_at DESC, id DESC LIMIT 30 OFFSET $skip", $args)->fetchAll()),
-    ]);
-}
-
-function message_mark(int $id): never
-{
-    $status = body()['status'] ?? '';
-    if (!in_array($status, ['new', 'read', 'done'], true)) {
-        throw new Problem(422, 'Choose new, read or done.');
-    }
-    q('UPDATE messages SET status = ? WHERE id = ?', [$status, $id]);
-    respond(['ok' => true]);
 }

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import './styles.css'
-import { loadSite } from '../../src/content/live.js'
+import { loadSite, site } from '../../src/content/live.js'
 import Shell from './Shell.jsx'
 import Home from './pages/Home.jsx'
 import Collection from './pages/Collection.jsx'
@@ -29,6 +29,8 @@ const router = createBrowserRouter([
 ])
 
 await loadSite()
+const { favicon } = site.settings
+if (favicon) document.querySelector('link[rel="icon"]').href = favicon
 document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())
 
 createRoot(document.getElementById('root')).render(

@@ -53,9 +53,6 @@ function product_save(int $id): never
     if ($old) {
         q('UPDATE products SET category_id = ?, type = ?, name = ?, summary = ?, description = ?, details = ?, image = ?, image_alt = ?,
            tone = ?, featured = ?, published = ? WHERE id = ?', [...$values, $id]);
-        if ($old['image'] !== $image) {
-            discard_photo($old['image']);
-        }
     } else {
         $last = (int) q('SELECT COALESCE(MAX(position), 0) + 1 FROM products')->fetchColumn();
         q('INSERT INTO products (category_id, type, name, summary, description, details, image, image_alt, tone, featured, published, slug, position)
@@ -67,70 +64,7 @@ function product_save(int $id): never
 
 function product_delete(int $id): never
 {
-    $image = (string) q('SELECT image FROM products WHERE id = ?', [$id])->fetchColumn();
-    q('DELETE FROM products WHERE id = ?', [$id]);
-    discard_photo($image);
-    respond(['ok' => true]);
-}
-
-/** Remove an uploaded photo once nothing uses it. */
-function discard_photo(string $image): void
-{
-    if (preg_match('~^/uploads/\d{4}/[a-f0-9]{24}\.webp$~', $image) && !q('SELECT 1 FROM products WHERE image = ? LIMIT 1', [$image])->fetchColumn()) {
-        @unlink(uploads_root() . substr($image, strlen('/uploads')));
-    }
-}
-
-function upload(): never
-{
-    $file = $_FILES['photo'] ?? null;
-    if (!$file || is_array($file['error'])) {
-        throw new Problem(422, 'Choose a photo of up to 10 MB.');
-    }
-    if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 10 * 1024 * 1024 || !is_uploaded_file($file['tmp_name'])) {
-        throw new Problem(422, 'That photo is too large or did not finish uploading. The limit is 10 MB.');
-    }
-    // Trust the file's contents, never its name or the type the browser claims.
-    $info = @getimagesize($file['tmp_name']);
-    $open = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp'][$info[2] ?? 0] ?? null;
-    if (!$open) {
-        throw new Problem(422, 'Use a JPG, PNG or WebP photo.');
-    }
-    if ($info[0] * $info[1] > 40_000_000) {
-        throw new Problem(422, 'That photo has too many pixels. Resize it to under 6000 pixels a side.');
-    }
-    if (!function_exists('imagewebp') || !function_exists($open)) {
-        throw new Problem(503, 'Photo uploads need the PHP "gd" extension with WebP. Turn it on in your hosting panel.');
-    }
-    @ini_set('memory_limit', '384M');
-    $picture = @$open($file['tmp_name']);
-    if (!$picture) {
-        throw new Problem(422, 'That photo could not be opened. Save it again as a JPG and retry.');
-    }
-    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) { // phones store rotation as a note
-        $turn = [3 => 180, 6 => -90, 8 => 90][@exif_read_data($file['tmp_name'])['Orientation'] ?? 1] ?? 0;
-        $picture = $turn ? imagerotate($picture, $turn, 0) : $picture;
-    }
-    // Redrawing the picture keeps pages fast and drops location data or anything hidden in the file.
-    [$w, $h] = [imagesx($picture), imagesy($picture)];
-    $scale = min(1, 1600 / max($w, $h));
-    [$nw, $nh] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
-    $out = imagecreatetruecolor($nw, $nh);
-    imagealphablending($out, false);
-    imagesavealpha($out, true);
-    imagecopyresampled($out, $picture, 0, 0, 0, 0, $nw, $nh, $w, $h);
-
-    $year = gmdate('Y');
-    $folder = uploads_root() . "/$year";
-    if (!is_dir($folder) && !@mkdir($folder, 0755, true)) {
-        throw new Problem(503, 'The photos folder could not be created. Set uploads_dir in sazah-config.php to a folder the website can write to.');
-    }
-    $name = bin2hex(random_bytes(12)) . '.webp';
-    $path = "/uploads/$year/$name";
-    if (!@imagewebp($out, "$folder/$name", 86)) {
-        throw new Problem(503, 'The photo could not be saved. Check that the uploads folder can be written to.');
-    }
-    respond(['path' => $path, 'width' => $nw, 'height' => $nh], 201);
+    remove('products', $id); // its photo stays in Media
 }
 
 function category_save(int $id): never

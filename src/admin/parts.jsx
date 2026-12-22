@@ -1,6 +1,56 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
-import { api } from './api.js'
+import { ArrowDown, ArrowUp, ChevronRight, ImagePlus, Images, Trash2, Upload } from 'lucide-react'
+import { merged } from '../content/settings.js'
+import { api, uploadPhoto } from './api.js'
+import { PhotoPicker } from './Media.jsx'
+
+/* ---------- Saved content, loaded once and shared by every screen ---------- */
+
+const Content = createContext(null)
+export const useContent = () => useContext(Content)
+
+export function ContentProvider({ children }) {
+  const { data, error, reload, setData } = useLoad('content')
+  if (!data) return <Loading error={error} reload={reload} />
+  const read = (name) => merged(data.original[name], data.saved[name])
+  const update = (name, value) => setData((now) => ({ ...now, saved: { ...now.saved, [name]: value } }))
+  return <Content.Provider value={{ ...data, read, update }}>{children}</Content.Provider>
+}
+
+const at = (tree, path) => path.split('.').reduce((value, key) => value?.[key], tree)
+
+/** A copy of `tree` with the value at `path` replaced. */
+function putAt(tree, [key, ...rest], value) {
+  const copy = Array.isArray(tree) ? [...tree] : { ...tree }
+  copy[key] = rest.length ? putAt(tree?.[key], rest, value) : value
+  return copy
+}
+
+/** One form over several saved sections. Its values look like { header: {…}, footer: {…} }; saving sends only what changed. */
+export function useSections(...names) {
+  const { read, update } = useContent()
+  const form = useForm(() => Object.fromEntries(names.map((n) => [n, read(n)])))
+  return {
+    ...form,
+    get: (path) => at(form.values, path),
+    put: (path, value) => form.set((now) => putAt(now, path.split('.'), typeof value === 'function' ? value(at(now, path)) : value)),
+    submit: (event) => {
+      event?.preventDefault()
+      return form.save(async (values) => {
+        const next = { ...values }
+        for (const name of names) {
+          if (JSON.stringify(values[name]) === JSON.stringify(read(name))) continue
+          next[name] = await api('PUT', `content/${name}`, { value: values[name] })
+          update(name, next[name])
+        }
+        return next
+      })
+    },
+  }
+}
+
+/* ---------- Loading, forms and leaving safely ---------- */
 
 /** Loads `path` when the screen opens. */
 export function useLoad(path) {
@@ -15,7 +65,7 @@ export function useLoad(path) {
     return () => { active = false }
   }, [path, attempt])
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  const setData = useCallback((data) => setState((s) => ({ ...s, data })), [])
+  const setData = useCallback((next) => setState((s) => ({ ...s, data: typeof next === 'function' ? next(s.data) : next })), [])
   return { data: state.path === path ? state.data : null, error: state.error, reload, setData }
 }
 
@@ -96,35 +146,45 @@ export function LeaveGuard() {
 }
 
 /** Save button and what happened. */
-export function SaveBar({ form, label = 'Save', children }) {
+export function SaveBar({ form, label = 'Save changes', children }) {
   const { state, dirty } = form
   const bar = useRef(null)
   useEffect(() => {
-    if (state.status === 'error') bar.current?.closest('form')?.querySelector('[aria-invalid]')?.focus()
+    if (state.status !== 'error') return undefined
+    // A tab or group holding the field may still be opening.
+    const wait = setTimeout(() => bar.current?.closest('form')?.querySelector('[aria-invalid]')?.focus(), 80)
+    return () => clearTimeout(wait)
   }, [state])
   return (
-    <div className="a-savebar" ref={bar}>
+    <div className={`a-savebar${dirty ? ' is-dirty' : ''}`} ref={bar}>
+      {state.status === 'error' && <p className="a-alert" role="alert">{state.message}</p>}
       <button className="button" type="submit" disabled={state.status === 'saving'}>{state.status === 'saving' ? 'Saving…' : label}</button>
       {children}
-      <p role="status">{state.status === 'saved' && !dirty ? 'Saved' : dirty && state.status === 'idle' ? 'Not saved yet' : ''}</p>
-      {state.status === 'error' && <p className="a-alert" role="alert">{state.message}</p>}
+      <p role="status">{state.status === 'saved' && !dirty ? 'Saved. The website is up to date.' : dirty && state.status !== 'saving' ? 'Not saved yet' : ''}</p>
     </div>
   )
 }
 
 /** A labelled input. `as="textarea"` for long text; `path` is the name the server uses for errors. */
-export function Field({ label, hint, path, form, as: Tag = 'input', count, ...rest }) {
+export function Field({ label, hint, path, form, as: Tag = 'input', count, children, ...rest }) {
   const id = useId()
   const wrong = form && path && form.state.field === path
   return (
     <div className="a-field">
-      <label htmlFor={id}>{label}</label>
-      <Tag id={id} aria-invalid={wrong || undefined} aria-describedby={hint || count ? `${id}-hint` : undefined} {...rest} />
-      {(hint || count) && (
-        <p className="a-hint" id={`${id}-hint`}>{hint}{count && `${rest.value.length} characters. Search results show about ${count}.`}</p>
-      )}
+      <label htmlFor={id}>{label}{count && <small className={rest.value.length > count ? 'is-over' : undefined}>{rest.value.length} of about {count}</small>}</label>
+      <Tag id={id} aria-invalid={wrong || undefined} aria-describedby={hint ? `${id}-hint` : undefined} {...rest}>{children}</Tag>
+      {hint && <p className="a-hint" id={`${id}-hint`}>{hint}</p>}
     </div>
   )
+}
+
+/** A Field tied to one saved value, such as "seo.business.name". */
+export const In = ({ form, path, ...rest }) => (
+  <Field form={form} path={path} value={form.get(path) ?? ''} onChange={(e) => form.put(path, e.target.value)} {...rest} />
+)
+
+export function Select({ options, ...rest }) {
+  return <Field as="select" {...rest}>{options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</Field>
 }
 
 export function Check({ label, hint, ...rest }) {
@@ -136,17 +196,172 @@ export function Check({ label, hint, ...rest }) {
   )
 }
 
+/** A link box that suggests this website's own pages. `pages` is a list of [address, name]. */
+export function LinkField({ pages = [], ...rest }) {
+  const id = useId()
+  return (
+    <>
+      <Field list={`${id}-pages`} placeholder="/contact or https://" autoComplete="off" {...rest} />
+      <datalist id={`${id}-pages`}>{pages.map(([to, name]) => <option key={to} value={to}>{name}</option>)}</datalist>
+    </>
+  )
+}
+export const LinkIn = ({ form, path, ...rest }) => (
+  <LinkField form={form} path={path} value={form.get(path) ?? ''} onChange={(e) => form.put(path, e.target.value)} {...rest} />
+)
+
+/** The website's fixed pages, for link suggestions. */
+export const SITE_PAGES = [['/', 'Home'], ['/products', 'Products'], ['/about', 'About'], ['/contact', 'Contact'], ['/support', 'Support']]
+
+/** The six brand colours a section can sit on. */
+export const TONES = [['ivory', 'Warm Ivory', '#F4EBDD'], ['rose', 'Muted Rose', '#D5AFB2'], ['gold', 'Champagne Gold', '#C6A66B'], ['burgundy', 'Soft Burgundy Red', '#A65D60'], ['midnight', 'Midnight Blue', '#29394D'], ['charcoal', 'Soft Charcoal', '#292625']]
+
+/** How many places on the website show the picture at `path`: products and saved settings. */
+export function usesOf(path, saved, products) {
+  const inProducts = (products ?? []).filter((p) => p.image === path).length
+  const inContent = Object.values(saved ?? {}).reduce((sum, value) => sum + (JSON.stringify(value ?? '').split(`"${path}"`).length - 1), 0)
+  return inProducts + inContent
+}
+
+export function Stars({ count, size = 16 }) {
+  return (
+    <span className="a-stars" role="img" aria-label={`${count} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => <svg key={n} className={n > count ? 'is-off' : undefined} width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L10 14.8 4.6 17.7l1.2-5.9L1.4 7.7l6-.7z" /></svg>)}
+    </span>
+  )
+}
+
+export function Toggle({ label, hint, checked, onChange, disabled, small }) {
+  const id = useId()
+  return (
+    <div className={`a-toggle${small ? ' is-small' : ''}`}>
+      <span><label htmlFor={id}>{label}</label>{hint && <small>{hint}</small>}</span>
+      <input id={id} type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+    </div>
+  )
+}
+export const Switch = ({ form, path, onChange, ...rest }) => <Toggle checked={Boolean(form.get(path))} onChange={onChange ?? ((on) => form.put(path, on))} {...rest} />
+
+/** A picture from Media. `fallback` shows what the website uses while this is blank. */
+export function PhotoField({ label, hint, value, onChange, fallback, blank = 'Use the original', uploadsOnly }) {
+  const [open, setOpen] = useState(false)
+  const [upload, setUpload] = useState({ busy: false })
+  const choose = async (event) => {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    setUpload({ busy: true })
+    try {
+      const item = await uploadPhoto(file)
+      onChange(item.path, item)
+      setUpload({ busy: false })
+    } catch (error) { setUpload({ busy: false, error: error.message }) }
+  }
+  return (
+    <div className="a-field">
+      <p className="a-label">{label}</p>
+      <div className="a-photofield">
+        {value || fallback ? <img src={value || fallback} alt="" width="88" height="88" /> : <span><ImagePlus size={22} aria-hidden="true" /></span>}
+        <div>
+          <label className="button is-outline is-small a-file">
+            <Upload size={16} aria-hidden="true" />{upload.busy ? 'Uploading…' : 'Upload'}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} disabled={upload.busy} aria-label={`Upload a picture: ${label}`} />
+          </label>
+          <button type="button" className="button is-outline is-small" onClick={() => setOpen(true)} aria-label={`Choose from the library: ${label}`}><Images size={16} aria-hidden="true" />Library</button>
+          {value && <button type="button" className="a-link is-quiet" onClick={() => onChange('')}>{blank}</button>}
+          {upload.error && <p className="a-hint is-warn" role="alert">{upload.error}</p>}
+          {hint && <p className="a-hint">{hint}</p>}
+        </div>
+      </div>
+      {open && <PhotoPicker uploadsOnly={uploadsOnly} onClose={() => setOpen(false)} onPick={(item) => { onChange(item.path, item); setOpen(false) }} />}
+    </div>
+  )
+}
+export const PhotoIn = ({ form, path, ...rest }) => <PhotoField value={form.get(path) ?? ''} onChange={(value) => form.put(path, value)} {...rest} />
+
+/* ---------- Layout ---------- */
+
+export function Heading({ eyebrow, title, text, children }) {
+  return (
+    <header className="a-heading">
+      <title>{`${title} | SAZAH admin`}</title>
+      <div>
+        {eyebrow && <p className="a-eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {text && <p>{text}</p>}
+      </div>
+      {children && <div className="a-actions">{children}</div>}
+    </header>
+  )
+}
+
+export function Card({ title, text, action, flush, className = '', children }) {
+  return (
+    <section className={`a-card ${className}`}>
+      {title && <header><div><h2>{title}</h2>{text && <p>{text}</p>}</div>{action}</header>}
+      <div className={flush ? 'a-flush' : 'a-card-body'}>{children}</div>
+    </section>
+  )
+}
+
+/** Tabs within a screen. `at` lists the saved values a tab holds, so a refused one brings its tab to the front. */
+export function Tabs({ label, tabs, value, onChange, form, bar }) {
+  const field = form?.state.status === 'error' ? form.state.field : null
+  useEffect(() => {
+    const holder = field && tabs.find((t) => t.at?.some((start) => field.startsWith(start)))
+    if (holder && holder.id !== value) onChange(holder.id)
+  }, [field]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className={`a-tabs${bar ? ' is-bar' : ''}`} role="group" aria-label={label}>
+      {tabs.map(({ id, name, icon: Icon }) => (
+        <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}>{Icon && <Icon size={18} aria-hidden="true" />}{name}</button>
+      ))}
+    </div>
+  )
+}
+
+/** A group that folds away, and opens itself if the server refuses something inside it. */
+export function Group({ title, note, path, form, start = false, children }) {
+  const [open, setOpen] = useState(start)
+  const field = form?.state.status === 'error' ? form.state.field : null
+  useEffect(() => { if (path && field?.startsWith(`${path}.`)) setOpen(true) }, [field, path])
+  return (
+    <details className="a-fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary><ChevronRight size={18} aria-hidden="true" /><span>{title}</span>{note}</summary>
+      <div className="a-card-body">{children}</div>
+    </details>
+  )
+}
+
+export const Empty = ({ icon: Icon, title, children }) => (
+  <div className="a-empty">{Icon && <Icon size={28} aria-hidden="true" />}<p className="a-strong">{title}</p>{children && <div>{children}</div>}</div>
+)
+
+/** A box over the page. Closes with Escape, its button or a click outside. */
+export function Dialog({ title, onClose, wide, side, children }) {
+  const box = useRef(null)
+  useEffect(() => { if (!box.current.open) box.current.showModal() }, [])
+  return (
+    <dialog className={`a-dialog${wide ? ' is-wide' : ''}${side ? ' is-side' : ''}`} ref={box} aria-label={title} onClose={onClose} onClick={(e) => e.target === box.current && box.current.close()}>
+      <div className="a-dialog-body">
+        <header><h2>{title}</h2><button type="button" className="a-link" onClick={() => box.current.close()}>Close</button></header>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
 /** Asks once more, in place, before deleting. */
-export function DeleteButton({ what, onDelete }) {
+export function DeleteButton({ what, label = 'Delete', onDelete }) {
   const [state, setState] = useState({ step: 'idle' })
   const run = async () => {
     setState({ step: 'working' })
-    try { await onDelete() } catch (error) { setState({ step: 'idle', error: error.message }) }
+    try { await onDelete(); setState({ step: 'idle' }) } catch (error) { setState({ step: 'idle', error: error.message }) }
   }
   if (state.step === 'idle') {
     return (
       <span className="a-delete">
-        <button type="button" className="a-link" onClick={() => setState({ step: 'ask' })} aria-label={`Delete ${what}`}>Delete</button>
+        <button type="button" className="a-link is-danger" onClick={() => setState({ step: 'ask' })} aria-label={`${label} ${what}`}><Trash2 size={17} aria-hidden="true" />{label}</button>
         {state.error && <span role="alert">{state.error}</span>}
       </span>
     )
@@ -154,7 +369,7 @@ export function DeleteButton({ what, onDelete }) {
   return (
     <span className="a-delete" role="group" aria-label={`Delete ${what}?`}>
       <span>Delete for good?</span>
-      <button type="button" className="a-link" autoFocus disabled={state.step === 'working'} onClick={run}>Yes, delete</button>
+      <button type="button" className="a-link is-danger" autoFocus disabled={state.step === 'working'} onClick={run}>Yes, delete</button>
       <button type="button" className="a-link" onClick={() => setState({ step: 'idle' })}>Keep</button>
     </span>
   )
@@ -164,14 +379,10 @@ export function DeleteButton({ what, onDelete }) {
 export function Mover({ name, index, count, onMove }) {
   return (
     <span className="a-mover">
-      <button type="button" disabled={index === 0} onClick={() => onMove(index, index - 1)} aria-label={`Move ${name} up`}><Chevron d="M6 15l6-6 6 6" /></button>
-      <button type="button" disabled={index === count - 1} onClick={() => onMove(index, index + 1)} aria-label={`Move ${name} down`}><Chevron d="M6 9l6 6 6-6" /></button>
+      <button type="button" disabled={index === 0} onClick={() => onMove(index, index - 1)} aria-label={`Move ${name} up`}><ArrowUp size={18} /></button>
+      <button type="button" disabled={index === count - 1} onClick={() => onMove(index, index + 1)} aria-label={`Move ${name} down`}><ArrowDown size={18} /></button>
     </span>
   )
-}
-
-function Chevron({ d }) {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 }
 
 export function moved(list, from, to) {
@@ -180,14 +391,17 @@ export function moved(list, from, to) {
   return next
 }
 
-export function Heading({ title, children }) {
-  return (
-    <header className="a-heading">
-      <title>{`${title} | SAZAH admin`}</title>
-      <h1>{title}</h1>
-      {children}
-    </header>
-  )
+export const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+export const day = (iso) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' })
+
+export function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  Object.assign(document.createElement('a'), { href: url, download: name }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+export function Copy({ text, label = 'Copy' }) {
+  const [done, setDone] = useState(false)
+  const run = () => navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1600) }, () => {})
+  return <button type="button" className="button is-small" onClick={run}><span role="status">{done ? 'Copied' : label}</span></button>
+}

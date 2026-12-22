@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { ExternalLink, Layers, Plus, ShoppingBag, Upload } from 'lucide-react'
 import { api, uploadPhoto } from './api.js'
-import { Check, DeleteButton, Field, Heading, Loading, Mover, SaveBar, moved, useForm, useLoad } from './parts.jsx'
+import Categories from './Categories.jsx'
+import { PhotoPicker } from './Media.jsx'
+import { Card, DeleteButton, Field, Heading, Loading, Mover, SaveBar, Select, Tabs, Toggle, moved, useForm, useLoad } from './parts.jsx'
 
 const TONES = [['ivory', 'Warm Ivory'], ['gold', 'Champagne Gold'], ['midnight', 'Midnight Blue'], ['rose', 'Muted Rose'], ['burgundy', 'Soft Burgundy Red'], ['charcoal', 'Soft Charcoal']]
 const thumb = (p) => p.image || `/silk/swatch-${p.tone}.webp`
@@ -21,14 +24,29 @@ function useCatalogue() {
 }
 
 export function ProductList() {
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'categories' ? 'categories' : 'products'
+  return (
+    <>
+      <Heading eyebrow="Catalogue" title="Product management" text="Your products, their photos and details, and the categories that group them on the website.">
+        {tab === 'products' && <Link className="button" to="/admin/products/new"><Plus size={17} aria-hidden="true" />Add product</Link>}
+      </Heading>
+      <Tabs bar label="Show" value={tab} onChange={(id) => setParams(id === 'products' ? {} : { tab: id }, { replace: true })}
+        tabs={[{ id: 'products', name: 'Products', icon: ShoppingBag }, { id: 'categories', name: 'Categories', icon: Layers }]} />
+      {tab === 'products' ? <Catalogue /> : <Categories />}
+    </>
+  )
+}
+
+function Catalogue() {
   const { products, categories, ready, error, reload, setProducts } = useCatalogue()
   const [problem, setProblem] = useState('')
   const [search, setSearch] = useState('')
-  const heading = <Heading title="Products"><Link className="button" to="/admin/products/new">Add a product</Link></Heading>
-  if (!ready) return <>{heading}<Loading error={error} reload={reload} /></>
+  if (!ready) return <Loading error={error} reload={reload} />
 
   const wanted = search.trim().toLowerCase()
   const matches = (p) => `${p.name} ${p.type}`.toLowerCase().includes(wanted)
+  const live = products.filter((p) => p.published).length
 
   async function move(categoryId, from, to) {
     const next = categories.flatMap((c) => {
@@ -41,48 +59,50 @@ export function ProductList() {
   }
 
   return (
-    <>
-      {heading}
-      <p className="a-intro">The website shows products in this order. The first three marked “On home page” also appear on the home page.</p>
-      <Field label="Find a product" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+    <div className="a-grid">
+      <ul className="a-tiles">
+        <li className="a-tile is-first"><span>Products</span><strong>{products.length}</strong><small>{live} published</small></li>
+        <li className="a-tile"><span>Drafts</span><strong>{products.length - live}</strong><small>Not on the website yet</small></li>
+        <li className="a-tile"><span>Need a photo</span><strong>{products.filter((p) => !p.image).length}</strong><small>Showing an illustration</small></li>
+        <li className="a-tile"><span>On the home page</span><strong>{products.filter((p) => p.featured && p.published).length}</strong><small>The first three are shown</small></li>
+      </ul>
+      <Field label="Find a product" type="search" placeholder="Name or type" value={search} onChange={(e) => setSearch(e.target.value)} />
       {problem && <p className="a-alert" role="alert">{problem}</p>}
-      {wanted && !products.some(matches) && <p className="a-group">No product matches “{search}”.</p>}
+      {wanted && !products.some(matches) && <p className="a-none">No product matches “{search}”.</p>}
       {categories.map((c) => {
         const group = products.filter((p) => p.categoryId === c.id)
         const shown = group.filter(matches)
         if (wanted && !shown.length) return null
         return (
-          <section key={c.id} className="a-group">
-            <h2>{c.name}</h2>
+          <section key={c.id} className="a-card" aria-label={c.name}>
+            <header><div><h2>{c.name} ({group.length})</h2><p>{c.types.join(', ')}</p></div></header>
             {shown.length ? (
-              <ul className="a-products">
+              <ul className="a-rows">
                 {shown.map((p, i) => (
-                  <li key={p.id}>
-                    <img src={thumb(p)} alt="" width="64" height="80" loading="lazy" />
-                    <div>
-                      <Link to={`/admin/products/${p.id}`}>{p.name}</Link>
-                      <small>{p.image ? p.type : `${p.type}. Needs a photo.`}</small>
-                    </div>
+                  <li key={p.id} className="a-product">
+                    <img src={thumb(p)} alt="" width="48" height="60" loading="lazy" />
+                    <div><Link className="a-strong" to={`/admin/products/${p.id}`}>{p.name}</Link><small>{p.type}</small></div>
                     <span className="a-tags">
-                      {p.featured && <em className="a-tag is-soft">On home page</em>}
+                      {!p.image && <em className="a-tag is-soft">Needs a photo</em>}
+                      {p.featured && <em className="a-tag">Home page</em>}
                       <em className={`a-tag${p.published ? ' is-live' : ' is-soft'}`}>{p.published ? 'Published' : 'Draft'}</em>
                     </span>
                     {!wanted && <Mover name={p.name} index={i} count={group.length} onMove={(from, to) => move(c.id, from, to)} />}
                   </li>
                 ))}
               </ul>
-            ) : <p>No products here yet.</p>}
+            ) : <p className="a-none">No products here yet.</p>}
           </section>
         )
       })}
-    </>
+    </div>
   )
 }
 
 export function ProductEditor() {
   const { id } = useParams()
   const { products, categories, ready, error, reload } = useCatalogue()
-  if (!ready) return <><Heading title="Product" /><Loading error={error} reload={reload} /></>
+  if (!ready) return <><Heading eyebrow="Product management" title="Product" /><Loading error={error} reload={reload} /></>
   const product = products.find((p) => String(p.id) === id)
   if (id !== 'new' && !product) return <><Heading title="Product not found" /><p><Link to="/admin/products">Back to products</Link></p></>
   return <Editor key={id} product={product} categories={categories} />
@@ -95,6 +115,7 @@ function Editor({ product, categories }) {
     image: '', imageAlt: '', tone: 'rose', featured: false, published: false,
   })
   const [photo, setPhoto] = useState({ busy: false })
+  const [picking, setPicking] = useState(false)
   const { values: v, set } = form
   const category = categories.find((c) => c.id === v.categoryId)
   const bind = (name) => ({ path: name, form, value: v[name], onChange: (e) => set({ [name]: e.target.value }) })
@@ -126,66 +147,69 @@ function Editor({ product, categories }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <Heading title={product ? product.name : 'New product'}>
-        {product?.published && <a className="a-link" href={`/products?piece=${product.slug}`} target="_blank" rel="noreferrer">View on website</a>}
+      <Heading eyebrow="Product management" title={product ? product.name : 'New product'}>
+        <Link className="button is-outline" to="/admin/products">All products</Link>
+        {product?.published && <a className="button is-outline" href={`/products/${product.slug}`} target="_blank" rel="noreferrer">View on website<ExternalLink size={16} aria-hidden="true" /></a>}
       </Heading>
       <div className="a-editor">
-        <div className="a-stack">
-          <Field label="Name" maxLength={120} {...bind('name')} />
-          <div className="a-pair">
-            <div className="a-field">
-              <label htmlFor="p-category">Category</label>
-              <select id="p-category" value={v.categoryId} onChange={(e) => {
-                const next = categories.find((c) => c.id === Number(e.target.value))
-                set({ categoryId: next.id, type: next.types[0] })
-              }}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-            </div>
-            <div className="a-field">
-              <label htmlFor="p-type">Type</label>
-              <select id="p-type" value={v.type} onChange={(e) => set({ type: e.target.value })}>{category.types.map((t) => <option key={t}>{t}</option>)}</select>
-            </div>
-          </div>
-          <Field label="Short line" hint="One sentence shown under the name." maxLength={200} {...bind('summary')} />
-          <Field label="Description" as="textarea" rows={6} maxLength={4000} hint="Shown when a visitor opens the product. Optional." {...bind('description')} />
-          <fieldset className="a-fieldset">
-            <legend>Details</legend>
-            <p className="a-hint">Facts such as fabric, size or price. Leave out anything you are unsure of.</p>
-            {v.details.map((d, i) => (
-              <div className="a-detail" key={i}>
-                <Field label="Name" maxLength={40} value={d.label} onChange={(e) => detail(i, { label: e.target.value })} />
-                <Field label="Value" maxLength={160} value={d.value} onChange={(e) => detail(i, { value: e.target.value })} />
-                <button type="button" className="a-link" aria-label={`Remove ${d.label || 'this detail'}`} onClick={() => set({ details: v.details.filter((_, n) => n !== i) })}>Remove</button>
+        <div className="a-grid">
+          <Card title="Product">
+            <div className="a-stack">
+              <Field label="Name" maxLength={120} {...bind('name')} />
+              <div className="a-pair">
+                <Select label="Category" path="categoryId" form={form} value={String(v.categoryId)} options={categories.map((c) => [String(c.id), c.name])}
+                  onChange={(e) => { const next = categories.find((c) => c.id === Number(e.target.value)); set({ categoryId: next.id, type: next.types[0] }) }} />
+                <Select label="Type" path="type" form={form} value={v.type} options={category.types.map((t) => [t, t])} onChange={(e) => set({ type: e.target.value })} />
               </div>
-            ))}
-            {v.details.length < 12 && <button type="button" className="a-link" onClick={() => set({ details: [...v.details, { label: '', value: '' }] })}>Add a detail</button>}
-          </fieldset>
-        </div>
-        <div className="a-stack">
-          <div className="a-photo">
-            <img src={thumb(v)} alt={v.image ? 'The current product photo' : ''} width="320" height="400" />
-            <div className="actions">
-              <label className="button is-outline a-file">
-                {photo.busy ? 'Uploading…' : v.image ? 'Replace photo' : 'Upload photo'}
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} disabled={photo.busy} />
-              </label>
-              {v.image && <button type="button" className="a-link" onClick={() => set({ image: '', imageAlt: '' })}>Remove photo</button>}
+              <Field label="Short line" hint="One sentence shown under the name." maxLength={200} {...bind('summary')} />
+              <Field label="Description" as="textarea" rows={6} maxLength={4000} hint="Shown when a visitor opens the product. Optional." {...bind('description')} />
             </div>
-            {photo.error && <p className="a-alert" role="alert">{photo.error}</p>}
-            <p className="a-hint">JPG, PNG or WebP. Portrait photos fit best (4 wide by 5 tall).</p>
-          </div>
-          {v.image && <Field label="Photo description" maxLength={200} hint="For people who cannot see the photo, and for search engines." {...bind('imageAlt')} />}
-          <div className="a-field">
-            <label htmlFor="p-tone">Background silk</label>
-            <select id="p-tone" value={v.tone} onChange={(e) => set({ tone: e.target.value })}>{TONES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-          </div>
-          <Check label="Published" hint="Visitors can see it." checked={v.published} onChange={(e) => set({ published: e.target.checked })} />
-          <Check label="On home page" hint="The first three are shown." checked={v.featured} onChange={(e) => set({ featured: e.target.checked })} />
+          </Card>
+          <Card title="Details" text="Facts such as fabric, size or price. Leave out anything you are unsure of."
+            action={v.details.length < 12 && <button type="button" className="button is-outline is-small" onClick={() => set({ details: [...v.details, { label: '', value: '' }] })}><Plus size={16} aria-hidden="true" />Add detail</button>}>
+            {v.details.length ? (
+              <div className="a-stack">
+                {v.details.map((d, i) => (
+                  <div className="a-detail" key={i}>
+                    <Field label="Name" placeholder="Fabric" maxLength={40} value={d.label} onChange={(e) => detail(i, { label: e.target.value })} />
+                    <Field label="Value" placeholder="Premium chiffon" maxLength={160} value={d.value} onChange={(e) => detail(i, { value: e.target.value })} />
+                    <button type="button" className="a-link is-danger" aria-label={`Remove ${d.label || 'this detail'}`} onClick={() => set({ details: v.details.filter((_, n) => n !== i) })}>Remove</button>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="a-hint">No details yet.</p>}
+          </Card>
+        </div>
+        <div className="a-grid">
+          <Card title="Photo">
+            <div className="a-photo">
+              <img src={thumb(v)} alt={v.image ? 'The current product photo' : ''} width="320" height="400" />
+              <div className="a-actions">
+                <label className="button is-outline is-small a-file"><Upload size={16} aria-hidden="true" />
+                  {photo.busy ? 'Uploading…' : v.image ? 'Replace' : 'Upload'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} disabled={photo.busy} />
+                </label>
+                <button type="button" className="button is-outline is-small" onClick={() => setPicking(true)}>Library</button>
+                {v.image && <button type="button" className="a-link is-quiet" onClick={() => set({ image: '', imageAlt: '' })}>Remove</button>}
+              </div>
+              {photo.error && <p className="a-alert" role="alert">{photo.error}</p>}
+              <p className="a-hint">Portrait photos fit best (4 wide by 5 tall). Without one, the product shows a drawn illustration.</p>
+              {v.image && <Field label="Photo description" maxLength={200} hint="What the photo shows, for people who cannot see it and for Google." {...bind('imageAlt')} />}
+              <Select label="Background colour" value={v.tone} options={TONES} onChange={(e) => set({ tone: e.target.value })} />
+            </div>
+          </Card>
+          <Card title="Visibility">
+            <div className="a-stack">
+              <Toggle label="Published" hint="Visitors can see it." checked={v.published} onChange={(on) => set({ published: on })} />
+              <Toggle label="On the home page" hint="The first three published ones are shown." checked={v.featured} onChange={(on) => set({ featured: on })} />
+            </div>
+          </Card>
         </div>
       </div>
       <SaveBar form={form} label={product ? 'Save product' : 'Add product'}>
-        <Link className="a-link" to="/admin/products">Back to products</Link>
         {product && <DeleteButton what={product.name} onDelete={remove} />}
       </SaveBar>
+      {picking && <PhotoPicker uploadsOnly onClose={() => setPicking(false)} onPick={(item) => { set({ image: item.path, imageAlt: v.imageAlt || item.alt }); setPicking(false) }} />}
     </form>
   )
 }

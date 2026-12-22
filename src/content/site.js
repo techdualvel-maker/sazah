@@ -14,12 +14,14 @@ export const nav = [
   { to: '/contact', label: 'Contact' },
 ]
 
-// The starting details. Change them in the admin, under Site content, Contact details.
+// The starting details. Change them in the admin, under Settings, Contact & social.
 // Instagram and Facebook are waiting for SAZAH's page addresses.
 export const contact = {
   email: 'hello.sazahoffical@gmail.com',
   phone: '+91 8148060298',
   address: '',
+  hours: '',
+  map: '',
   social: [
     { label: 'Instagram', url: '' },
     { label: 'Facebook', url: '' },
@@ -48,9 +50,10 @@ export const home = {
   categories: {
     title: 'Explore Your Style',
     items: [
-      { icon: 'drape', name: 'Hijabs', to: '/products?category=hijabs', link: 'View Hijabs', text: 'Effortless drapes, beautiful textures and versatile styles.' },
-      { icon: 'gem', name: 'Jewellery', to: '/products?category=jewellery', link: 'View Jewellery', text: 'Graceful bracelets and neck pieces for every expression.' },
-      { icon: 'star', name: 'Accessories', to: '/products?category=accessories', link: 'View Accessories', text: 'The little details that complete your look.' },
+      // A blank image keeps the illustration.
+      { icon: 'drape', name: 'Hijabs', to: '/products?category=hijabs', link: 'View Hijabs', text: 'Effortless drapes, beautiful textures and versatile styles.', image: '' },
+      { icon: 'gem', name: 'Jewellery', to: '/products?category=jewellery', link: 'View Jewellery', text: 'Graceful bracelets and neck pieces for every expression.', image: '' },
+      { icon: 'star', name: 'Accessories', to: '/products?category=accessories', link: 'View Accessories', text: 'The little details that complete your look.', image: '' },
     ],
   },
   highlights: {
@@ -84,6 +87,7 @@ export const home = {
     title: 'Grace in Every Detail.',
     text: 'Explore the SAZAH experience.',
     button: { label: 'Our Philosophy', to: '/about#philosophy' },
+    image: '',
   },
 }
 
@@ -109,6 +113,7 @@ export const about = {
     label: 'Our Philosophy',
     title: 'Beauty Lies in the Details.',
     text: 'We believe elegance is never about excess. It is about balance, meaningful choices and the confidence to express yourself with simplicity.',
+    image: '',
   },
   values: {
     title: 'Our Values',

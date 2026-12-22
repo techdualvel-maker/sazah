@@ -70,6 +70,7 @@ function admin(string $path, string $method): never
     };
 
     $user = current_user() ?? throw new Problem(401, 'Please sign in.');
+    needs_tables(); // brings an older database up to date
     if ($area === 'users' && $user['role'] !== 'owner') {
         throw new Problem(403, 'Only an owner can manage the team.');
     }
@@ -103,13 +104,20 @@ function admin(string $path, string $method): never
         'DELETE pages/#' => remove('pages', $id),
         'POST pages/order' => reorder('pages'),
 
-        'GET messages' => messages_list(),
-        'PUT messages/#' => message_mark($id),
-        'DELETE messages/#' => remove('messages', $id),
+        'GET leads' => leads_list(),
+        'GET leads/counts' => leads_counts(),
+        'POST leads/delete' => leads_delete(),
+        'PUT leads/#' => lead_save($id),
+        'GET analytics' => analytics(),
+
+        'GET media' => media_list(),
+        'PUT media/#' => media_save($id),
+        'DELETE media/#' => media_delete($id),
 
         'GET users' => users_list(),
         'POST users' => user_add(),
         'DELETE users/#' => user_delete($id, $user),
+        'GET backup' => backup($user),
         default => throw new Problem(404, 'Nothing here.'),
     };
 }
@@ -125,9 +133,7 @@ function setup(): never
     if (!needs_setup()) {
         throw new Problem(409, 'The site is already set up. Sign in instead.');
     }
-    foreach (array_filter(array_map('trim', explode(';', (string) file_get_contents(__DIR__ . '/schema.sql')))) as $sql) {
-        db()->exec($sql);
-    }
+    create_tables();
     limit('setup', visitor(), 8, 15, 'Too many tries. Wait 15 minutes, then try again.');
     if (!hash_equals($key, is_string($data['setupKey'] ?? null) ? trim($data['setupKey']) : '')) {
         throw new Problem(403, 'That does not match the setup_key in api/config.php.', 'setupKey');

@@ -5,7 +5,7 @@ The public website (React), an admin for SAZAH's team, and a small PHP and MySQL
 | Part | Where | What it does |
 | --- | --- | --- |
 | Website | `site/` | The live design: Home, Products, About, Contact and Support pages, with WhatsApp enquiries |
-| Admin | `src/admin/`, opened at `/admin` | Sign in, dashboard, products and photos, categories, site wording, support pages, messages, team |
+| Admin | `src/admin/`, opened at `/admin` | Dashboard, leads, lead sources, forms, pages, products and categories, media, Google reviews, SEO, header and footer, settings (contact details, team, backup) |
 | First design | `src/`, opened at `/demo` | The earlier design of the same website, kept for reference |
 | Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
 
@@ -70,7 +70,7 @@ Vite passes `/api` and `/uploads` through to it.
   Size & Care, Privacy and Terms start as private drafts with questions in [square brackets]; the admin
   will not publish a page until every bracket is replaced with SAZAH's real answer.
 - `public/data/products.json` holds the starting products, one per type.
-- Contact details start from `src/content/site.js`. Change them in the admin under Site content, Contact details.
+- Contact details start from `src/content/site.js`. Change them in the admin under Settings, Contact & social.
   The Instagram and Facebook icons become links once their addresses are saved there.
 
 ## Brand files
@@ -98,7 +98,7 @@ colours by `tools/render_silk.py`.
 - `npm run build` writes the first design's page to `dist/demo.html` and the live one to `dist/index.html`.
   `server/app.php` chooses between them. Search engines are asked to list only the live design.
 - "Enquire about this piece" opens a form. Sending it opens WhatsApp with the product name and answers typed
-  in, and saves a copy under Messages. The number comes from Contact details in the admin.
+  in, and saves a copy under Leads. The number comes from Settings, Contact & social in the admin.
 - The product pictures in `site/public/pieces/` are 3D illustrations, not photographs of SAZAH's stock. A photo
   uploaded in the admin replaces the illustration for that product.
 - The moving hijab is drawn by `site/src/cloth.js`. Visitors who prefer reduced motion see it still.

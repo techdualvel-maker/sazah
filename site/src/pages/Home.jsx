@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { site } from '../../../src/content/live.js'
 import { FABRICS } from '../cloth.js'
-import { pieces, pictureOf, scenes, WALLS } from '../pieces.js'
+import { chosen, pieces, pictureOf, scenes, WALLS } from '../pieces.js'
 import { Arrow, Button, Go } from '../Shell.jsx'
 import { Colours, Fabrics } from '../parts/Choices.jsx'
 import Hung from '../parts/Hung.jsx'
 import LiveCloth from '../parts/LiveCloth.jsx'
+import Reviews from '../parts/Reviews.jsx'
+import Sections, { Ground } from '../parts/Sections.jsx'
 
 // Where the hijab hangs in the hero. 46px is the rail's place, kept in step with .hero-rail.
 const place = (w, h) => (w > 800
@@ -44,7 +46,7 @@ function Hero() {
   )
 }
 
-function Rail() {
+function Rail({ tone }) {
   const { title, text, link } = site.home.featured
   const track = useRef(null)
   const [ends, setEnds] = useState({ start: true, end: false })
@@ -62,7 +64,7 @@ function Rail() {
   const slide = (by) => track.current.scrollBy({ left: by * track.current.firstElementChild.offsetWidth * 2, behavior: 'smooth' })
 
   return (
-    <section className="rail" aria-labelledby="rail-title">
+    <Ground tone={tone}><section className="rail" aria-labelledby="rail-title">
       <div className="rail-head wrap">
         <h2 id="rail-title">{title}</h2>
         <div>
@@ -85,20 +87,14 @@ function Rail() {
           </li>
         ))}
       </ul>
-    </section>
+    </section></Ground>
   )
 }
 
-export default function Home() {
-  const { home } = site
-  const { intro, categories, highlights, closing } = home
-  const sceneOf = (c) => scenes[c.to.split('category=')[1]]
+function Intro({ tone }) {
+  const { intro } = site.home
   return (
-    <>
-      <title>{home.pageTitle}</title>
-      <meta name="description" content={home.meta} />
-      <Hero />
-
+    <Ground tone={tone}>
       <section className="intro wrap">
         <h2>{intro.title}</h2>
         <div>
@@ -106,49 +102,76 @@ export default function Home() {
           <Go to={intro.link.to}>{intro.link.label}</Go>
         </div>
       </section>
+    </Ground>
+  )
+}
 
-      <section className="walls" aria-labelledby="walls-title">
-        <h2 id="walls-title" className="wrap">{categories.title}</h2>
-        <ul>
-          {categories.items.map((c) => {
-            const scene = sceneOf(c) ?? { wall: 'midnight' }
-            return (
-              <li key={c.name} className={`on-${scene.wall}`}>
-                <Link to={c.to} viewTransition>
-                  {scene.src && <img src={scene.src} alt={scene.alt} width={scene.size[0]} height={scene.size[1]} loading="lazy" />}
-                  <span className="walls-text">
-                    <strong>{c.name}</strong>
-                    <span>{c.text}</span>
-                    <span className="go"><span>{c.link}</span><Arrow /></span>
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+function Categories() {
+  const { categories } = site.home
+  return (
+    <section className="walls" aria-labelledby="walls-title">
+      <h2 id="walls-title" className="wrap">{categories.title}</h2>
+      <ul>
+        {categories.items.map((c) => {
+          const scene = chosen(c.image, scenes[c.to.split('category=')[1]] ?? { wall: 'midnight', size: [1400, 1400] })
+          return (
+            <li key={c.name} className={`on-${scene.wall}${scene.photo ? ' is-photo' : ''}`}>
+              <Link to={c.to} viewTransition>
+                {scene.src && <img src={scene.src} alt={scene.alt} width={scene.size[0]} height={scene.size[1]} loading="lazy" />}
+                <span className="walls-text">
+                  <strong>{c.name}</strong>
+                  <span>{c.text}</span>
+                  <span className="go"><span>{c.link}</span><Arrow /></span>
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
 
-      <Rail />
+function Highlights({ tone }) {
+  const { highlights } = site.home
+  return (
+    <section className={`tags on-${tone}`}>
+      <h2 className="wrap">{highlights.title}</h2>
+      <div className="tags-rail" aria-hidden="true" />
+      <ul className="wrap">
+        {highlights.items.map((h) => (
+          <li key={h.name}><div className="tag"><h3>{h.name}</h3><p>{h.text}</p></div></li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
-      <section className="tags on-rose">
-        <h2 className="wrap">{highlights.title}</h2>
-        <div className="tags-rail" aria-hidden="true" />
-        <ul className="wrap">
-          {highlights.items.map((h) => (
-            <li key={h.name}><div className="tag"><h3>{h.name}</h3><p>{h.text}</p></div></li>
-          ))}
-        </ul>
-      </section>
+function Closing({ tone }) {
+  const { closing } = site.home
+  const picture = chosen(closing.image, { ...pictureOf({ type: 'Neck Pieces' }), alt: '' })
+  return (
+    <section className={`closing on-${tone}${picture.photo ? ' is-photo' : ''}`}>
+      <div className="hung-rail" aria-hidden="true" />
+      <div className="wrap">
+        <h2>{closing.title}</h2>
+        <p>{closing.text}</p>
+        <Button to={closing.button.to}>{closing.button.label}</Button>
+      </div>
+      <img src={picture.src} alt={picture.alt} width="1200" height="1500" loading="lazy" />
+    </section>
+  )
+}
 
-      <section className="closing on-midnight">
-        <div className="hung-rail" aria-hidden="true" />
-        <div className="wrap">
-          <h2>{closing.title}</h2>
-          <p>{closing.text}</p>
-          <Button to={closing.button.to}>{closing.button.label}</Button>
-        </div>
-        <img src={pictureOf({ type: 'Neck Pieces' }).src} alt="" width="1200" height="1500" loading="lazy" />
-      </section>
+const Kind = ({ tone }) => <Ground tone={tone}><Reviews /></Ground>
+const parts = { hero: Hero, intro: Intro, categories: Categories, featured: Rail, highlights: Highlights, reviews: Kind, closing: Closing }
+
+export default function Home() {
+  return (
+    <>
+      <title>{site.home.pageTitle}</title>
+      <meta name="description" content={site.home.meta} />
+      <Sections page="home" parts={parts} />
     </>
   )
 }

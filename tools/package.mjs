@@ -2,6 +2,7 @@
 // Upload dist/ (or let the host build it from GitHub) and the site, admin and API all go live.
 import { cp, readFile, rm, writeFile } from 'node:fs/promises'
 import * as site from '../src/content/site.js'
+import { rules, settings } from '../src/content/settings.js'
 import { supportPages } from '../src/content/support.js'
 
 const out = 'dist'
@@ -11,6 +12,8 @@ await rm(`${out}/robots.txt`, { force: true }) // app.php writes it, with the si
 const { categories, ...productsPage } = site.products
 await writeFile(`${out}/api/seed.json`, JSON.stringify({
   content: { home: site.home, about: site.about, products: productsPage, contact: site.contact },
+  settings,
+  rules,
   categories,
   items: JSON.parse(await readFile('public/data/products.json', 'utf8')),
   pages: supportPages,

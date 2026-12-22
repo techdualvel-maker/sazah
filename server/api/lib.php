@@ -209,6 +209,20 @@ function forget(string $what, string $who): void
     q('DELETE FROM attempts WHERE bucket = ?', [hash('sha256', $what . '|' . $who)]);
 }
 
+/** Stored in UTC; sent so the browser can show local time. */
+function iso(?string $datetime): ?string
+{
+    return $datetime ? str_replace(' ', 'T', $datetime) . 'Z' : null;
+}
+
+/** Extra detail a page sends by itself: shortened to fit, never a reason to refuse. */
+function clip(array $data, string $field, int $max): string
+{
+    $value = $data[$field] ?? '';
+    $value = is_string($value) && mb_check_encoding($value, 'UTF-8') ? $value : '';
+    return mb_substr(trim(preg_replace('/\p{C}+/u', '', $value) ?? ''), 0, $max);
+}
+
 function visitor(): string
 {
     return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
@@ -239,7 +253,76 @@ function categories(): array
 
 function needs_tables(): bool
 {
-    return !q("SHOW TABLES LIKE 'categories'")->fetchColumn();
+    $tables = q('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('categories', $tables, true)) {
+        return true;
+    }
+    if (!in_array('visits', $tables, true)) { // set up before leads, media and visits were added
+        try {
+            upgrade();
+        } catch (Throwable $error) { // visitors still get the website; the admin will show the problem
+            error_log('SAZAH upgrade: ' . $error);
+        }
+    }
+    return false;
+}
+
+function create_tables(): void
+{
+    foreach (array_filter(array_map('trim', explode(';', (string) file_get_contents(__DIR__ . '/schema.sql')))) as $sql) {
+        db()->exec($sql);
+    }
+}
+
+/** Brings an older database up to date. Every step can safely run twice; `visits` is created last and marks the end. */
+function upgrade(): void
+{
+    if (!(int) q("SELECT GET_LOCK('sazah_upgrade', 10)")->fetchColumn()) {
+        return; // another visit is doing it
+    }
+    try {
+        $have = array_column(q('SHOW COLUMNS FROM messages')->fetchAll(), 'Field');
+        $add = [
+            'form' => "VARCHAR(20) NOT NULL DEFAULT 'contact'",
+            'source' => "VARCHAR(80) NOT NULL DEFAULT ''",
+            'campaign' => "VARCHAR(200) NOT NULL DEFAULT ''",
+            'landing' => "VARCHAR(200) NOT NULL DEFAULT ''",
+            'heard' => "VARCHAR(80) NOT NULL DEFAULT ''",
+            'notes' => 'TEXT NULL',
+            'seen' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        ];
+        foreach ($add as $column => $type) {
+            if (!in_array($column, $have, true)) {
+                db()->exec("ALTER TABLE messages ADD COLUMN $column $type");
+            }
+        }
+        // The old inbox marks become a stage and an opened mark.
+        db()->exec("UPDATE messages SET seen = 1, status = IF(status = 'done', 'contacted', 'new') WHERE status IN ('read', 'done')");
+        create_tables();
+        db()->exec("INSERT IGNORE INTO media (path, name, alt, created_at) SELECT image, MIN(name), MIN(image_alt), UTC_TIMESTAMP() FROM products WHERE image LIKE '/uploads/%' GROUP BY image");
+    } finally {
+        q("SELECT RELEASE_LOCK('sazah_upgrade')")->fetchColumn();
+    }
+}
+
+/** Saved values over the starting ones, so a setting added later still has a value. Lists are replaced whole. */
+function merged(array $base, array $over): array
+{
+    foreach ($base as $key => $value) {
+        if (!array_key_exists($key, $over) || $over[$key] === null) {
+            continue;
+        }
+        $deeper = is_array($value) && !array_is_list($value) && is_array($over[$key]);
+        $base[$key] = $deeper ? merged($value, $over[$key]) : $over[$key];
+    }
+    return $base;
+}
+
+/** One section of the settings, as saved in the admin. */
+function setting(string $section): array
+{
+    $saved = json_decode((string) q('SELECT value FROM content WHERE section = ?', [$section])->fetchColumn(), true);
+    return merged(seed()['settings'][$section], is_array($saved) ? $saved : []);
 }
 
 /** Everything the public site shows. Drafts never leave the server. */
@@ -252,6 +335,16 @@ function site_data(): array
     foreach (q('SELECT section, value FROM content') as $row) {
         $content[$row['section']] = json_decode($row['value'], true);
     }
+    // Kept for the admin: where leads are emailed, and reviews that are switched off.
+    unset($content['forms']['notify']);
+    if (isset($content['reviews']['items'])) {
+        $content['reviews']['items'] = array_values(array_filter($content['reviews']['items'], fn ($r) => !empty($r['show'])));
+    }
+    try {
+        $alts = array_column(q("SELECT path, alt FROM media WHERE alt <> ''")->fetchAll(), 'alt', 'path');
+    } catch (PDOException) { // the table is added by upgrade()
+        $alts = [];
+    }
     $products = q('SELECT p.*, c.slug AS category FROM products p JOIN categories c ON c.id = p.category_id
                    WHERE p.published = 1 ORDER BY c.position, p.position, p.id')->fetchAll();
     $categories = categories();
@@ -263,5 +356,6 @@ function site_data(): array
         'categories' => $categories,
         'products' => array_map('product_out', $products),
         'pages' => q('SELECT slug, title, meta, body FROM pages WHERE published = 1 ORDER BY position, id')->fetchAll(),
+        'alts' => (object) $alts,
     ];
 }
