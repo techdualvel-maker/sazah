@@ -8,6 +8,8 @@ require __DIR__ . '/public.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/products.php';
 require __DIR__ . '/content.php';
+require __DIR__ . '/media.php';
+require __DIR__ . '/leads.php';
 
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex');
@@ -33,6 +35,9 @@ try {
     }
     if ($path === 'messages' && $method === 'POST') {
         post_message();
+    }
+    if ($path === 'visit' && $method === 'POST') {
+        record_visit();
     }
     if (str_starts_with($path, 'admin/')) {
         admin(substr($path, 6), $method);
