@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { METALS, wornBy } from './colours.js'
 
 const TAU = Math.PI * 2
 
@@ -14,10 +15,9 @@ const FABRICS = {
   'Chiffon': { pleat: 0.95, crinkle: 0, weave: 0.1, glow: 0.25, rough: 0.4 },
   'Crushed': { pleat: 0.85, crinkle: 1, weave: 0, glow: 0.04, rough: 0.4 },
   'Malaysian Cotton': { pleat: 0.7, crinkle: 0, weave: 1, glow: 0.05, rough: 0.85 },
+  'Malaysian Satin': { pleat: 1.15, crinkle: 0, weave: 0, glow: 0.05, rough: 0.31 },
   'Malaysian Chiffon': { pleat: 1.1, crinkle: 0, weave: 0, glow: 0.12, rough: 0.27 },
 }
-const CLOTH = { 'Chiffon': '#eadbc6', 'Crushed': '#6d0a1f', 'Malaysian Cotton': '#a86f2c', 'Malaysian Chiffon': '#bd767e' }
-
 /* ---------- Materials ---------- */
 /** Keeps a single glint from flaring across the picture. */
 function calm(material, most) {
@@ -27,7 +27,11 @@ function calm(material, most) {
   material.customProgramCacheKey = () => `calm${most}`
   return material
 }
-const gold = (rough = 0.16) => calm(new THREE.MeshStandardMaterial({ color: '#f0b85c', metalness: 1, roughness: rough, envMapIntensity: 1.25 }), 5)
+const gold = (rough = 0.16) => {
+  const m = calm(new THREE.MeshStandardMaterial({ color: METALS[0].color, metalness: 1, roughness: rough, envMapIntensity: 1.25 }), 5)
+  m.userData.metal = true // takes the chosen finish
+  return m
+}
 const gem = () => calm(new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.03, flatShading: true, envMapIntensity: 1.5, emissive: '#5d6b78', emissiveIntensity: 0.22 }), 7)
 const emerald = () => new THREE.MeshPhysicalMaterial({ color: '#0a7f58', metalness: 0.45, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, flatShading: true, envMapIntensity: 1.7, emissive: '#04543a', emissiveIntensity: 0.55 })
 const pearl = (color = '#e6d3c5') => new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.6, sheenColor: new THREE.Color('#ffd9d9'), iridescence: 0.35, iridescenceIOR: 1.5, envMapIntensity: 0.42 })
@@ -262,31 +266,79 @@ function pins() {
   return group(pin(-0.78, 0.2, 3.1, petals), pin(0, 0, 3.5, big), pin(0.78, -0.2, 3.1, ball))
 }
 
-function brooch() {
-  const petal = (R, w, l, n, turn, z, m) => around(n, (a) => {
-    const t = a + turn
-    const mesh = new THREE.Mesh(new THREE.TorusGeometry(1, 0.13, 16, 60), m)
-    mesh.scale.set(w, l, 0.5)
-    mesh.position.set(Math.sin(t) * R, Math.cos(t) * R, z)
-    mesh.rotation.z = -t
-    return mesh
-  })
-  const rim = new THREE.Mesh(hoop(1.42, 0.055, { twist: 60, strands: 3 }), gold(0.17))
-  rim.rotation.x = Math.PI / 2
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 18, 90), gold(0.1))
-  const beads = instances(new THREE.SphereGeometry(1, 26, 18), pearl(), around(8, (a) => ({ p: [Math.sin(a + TAU / 16) * 1.12, Math.cos(a + TAU / 16) * 1.12, 0.05], s: 0.105 })))
-  const stones = instances(stone(), gem(), [...around(26, (a) => ({ p: [Math.cos(a) * 0.36, Math.sin(a) * 0.36, 0.045], r: [a * 3, a * 5, 0], s: 0.036 })),
-  ])
-  const greens = instances(new THREE.OctahedronGeometry(1, 1), emerald(), around(8, (a) => ({ p: [Math.sin(a) * 0.86, Math.cos(a) * 0.86, 0.02], r: [0, 0, -a], s: [0.12, 0.27, 0.1] })))
-  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.27, 48, 32), pearl())
-  heart.position.z = 0.08
-  const g = group(rim, inner, beads, stones, greens, heart, ...petal(0.86, 0.23, 0.5, 8, 0, 0, gold(0.12)), ...petal(0.62, 0.13, 0.3, 8, TAU / 16, 0.03, gold(0.2)))
-  g.rotation.set(-0.12, -0.35, 0)
-  return group(g)
+/** A scallop-shell clutch: lacquered flutes, a jewelled rim, a pearl clasp and a chain. */
+function clutch() {
+  const wide = 1.28 // half the fan, in radians
+  const flutes = 11
+  const rim = (f, r = 1.62) => {
+    const a = f * wide
+    const out = r * (1 - 0.1 * f * f) * (1 + 0.022 * Math.abs(Math.cos((f * flutes * Math.PI) / 2)))
+    return [Math.sin(a) * out, Math.cos(a) * out - 0.62]
+  }
+  const half = (side) => {
+    const nu = 330
+    const nv = 60
+    const pos = []
+    const index = []
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const f = (i / nu) * 2 - 1
+      const s = 0.05 + (j / nv) * 0.95
+      const [x, y] = rim(f, 1.62 * s)
+      const dome = 0.36 * Math.sqrt(Math.max(0, 1 - s ** 3)) * Math.sqrt(Math.max(0, 1 - f ** 4)) * Math.min(1, s * 2.4)
+      const ridge = Math.abs(Math.cos((f * flutes * Math.PI) / 2)) ** 0.7
+      pos.push(x, y, side * (0.03 + dome * (0.72 + 0.28 * ridge) + 0.05 * s * ridge * (1 - s * 0.6)))
+    }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = i * (nv + 1) + j
+      const b = a + nv + 1
+      index.push(...(side > 0 ? [a, a + 1, b, a + 1, b + 1, b] : [a, b, a + 1, a + 1, b, b + 1]))
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    g.setIndex(index)
+    g.computeVertexNormals()
+    const lacquer = new THREE.MeshPhysicalMaterial({ color: '#0a5a44', roughness: 0.32, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1, side: THREE.DoubleSide })
+    return new THREE.Mesh(g, lacquer)
+  }
+  const curve = (points, closed = false) => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed)
+  const steps = Array.from({ length: 111 }, (_, i) => (i / 110) * 2 - 1)
+  const edge = curve(steps.map((f) => [...rim(f, 1.65), 0]))
+  const frame = new THREE.Mesh(new THREE.TubeGeometry(edge, 330, 0.052, 18), gold(0.12))
+  const seams = Array.from({ length: flutes - 1 }, (_, i) => ((i + 1) / flutes) * 2 - 1).map((f) => new THREE.Mesh(new THREE.TubeGeometry(curve([0.12, 0.3, 0.5, 0.7, 0.88, 1].map((s) => {
+    const dome = 0.36 * Math.sqrt(Math.max(0, 1 - s ** 3)) * Math.sqrt(1 - f ** 4) * Math.min(1, s * 2.4)
+    return [...rim(f, 1.62 * s), 0.035 + dome * 0.72 + 0.012]
+  })), 40, 0.013, 8), gold(0.14)))
+  const stones = instances(stone(), gem(), Array.from({ length: 84 }, (_, i) => {
+    const f = ((i + 0.5) / 84) * 2 - 1
+    return { p: [...rim(f, 1.65), 0.056], r: [i, i * 2, i * 3], s: 0.031 }
+  }))
+  const hinge = new THREE.Mesh(new THREE.SphereGeometry(0.15, 40, 26), gold(0.13))
+  hinge.position.y = -0.6
+  hinge.scale.set(1.25, 0.8, 1)
+  const top = rim(0, 1.65)[1]
+  const collar = new THREE.Mesh(hoop(0.1, 0.03, { twist: 16, strands: 2 }), gold(0.16))
+  collar.position.y = top + 0.06
+  const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.135, 40, 28), pearl())
+  clasp.position.y = top + 0.18
+  const [ex, ey] = rim(0.8, 1.65)
+  const strap = curve(Array.from({ length: 41 }, (_, i) => {
+    const t = (i / 40) * Math.PI
+    return [Math.cos(t) * ex * (1 - 0.32 * Math.sin(t)), ey + Math.sin(t) * 2.05, -0.12 * Math.sin(t)]
+  }))
+  const o = new THREE.Object3D()
+  const chain = instances(new THREE.TorusGeometry(1, 0.3, 10, 20), gold(0.14), Array.from({ length: 96 }, (_, i) => {
+    const t = i / 95
+    o.position.copy(strap.getPointAt(t))
+    o.lookAt(o.position.clone().add(strap.getTangentAt(t)))
+    o.rotateY(Math.PI / 2)
+    o.rotateX(i % 2 ? 0.8 : -0.8)
+    return { p: o.position.toArray(), r: [o.rotation.x, o.rotation.y, o.rotation.z], s: [0.058, 0.037, 0.037] }
+  }))
+  return group(half(1), half(-1), frame, ...seams, stones, hinge, collar, clasp, chain)
 }
 
-const FACED = new Set(['necklace', 'pins', 'brooch', 'kids'])
-const MODELS = { bangles, kids, necklace, pins, brooch }
+const FACED = new Set(['necklace', 'pins', 'clutch', 'kids'])
+const MODELS = { bangles, kids, necklace, pins, clutch }
 
 /* ---------- Light ---------- */
 function studio(renderer) {
@@ -329,7 +381,7 @@ const backdrop = () => {
 /* ---------- The stage ---------- */
 /**
  * poses(progress, narrow) returns { room, name: { x, y, s, turn } } for every model on stage. Silk also takes
- * the cloth `above` and `below` the ring, where the `ring` rests, and how `free` the pointer is to move it.
+ * the cloth `above` and `below` the ring (with aboveColor and belowColor if chosen), where the `ring` rests, and how `free` the pointer is to move it.
  * Returns null when WebGL is missing, so the page can show a still picture instead.
  */
 export function openStage(canvas, { models, poses, root = canvas.parentElement }) {
@@ -357,9 +409,12 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
   scene.add(key, rim, hand)
 
   const cast = {}
+  const metals = {}
   for (const name of models) {
     const g = name === 'silk' ? silk(!small) : MODELS[name]()
     cast[name] = g
+    metals[name] = new Set()
+    g.traverse((o) => o.material?.userData.metal && metals[name].add(o.material))
     scene.add(g)
   }
 
@@ -428,11 +483,12 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
       // Pieces with a face sway towards the visitor and swing back after being turned.
       g.rotation.y = (p.turn ?? 0) + at.x * 0.25 + (FACED.has(name) ? at.swing + (still ? 0 : Math.sin(now / 2300) * 0.42) : at.turn)
       g.rotation.x = p.tilt ?? 0
+      if (p.metal) for (const m of metals[name]) m.color.lerp(want.set(p.metal), still ? 1 : 1 - Math.exp(-5 * dt))
       if (name !== 'silk') continue
       const { uniforms: u, ring } = g.userData
       const { above, below } = p
-      u.uAbove.value.set(CLOTH[above] ?? CLOTH.Chiffon)
-      u.uBelow.value.set(CLOTH[below] ?? CLOTH.Chiffon)
+      u.uAbove.value.set(p.aboveColor ?? wornBy(above).color)
+      u.uBelow.value.set(p.belowColor ?? wornBy(below).color)
       for (const [v, name_] of [[u.uFeelA.value, above], [u.uFeelB.value, below]]) {
         const f = FABRICS[name_] ?? FABRICS.Chiffon
         v.set(f.crinkle, f.weave, f.glow, f.rough)

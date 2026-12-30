@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { site } from '../../src/content/live.js'
+import Reviews from '../../site/src/parts/Reviews.jsx'
 import { modelOf, roomOf, STAND } from './models.js'
 import { categoryOf, pictureOf, pieces } from './pieces.js'
 import { Go, Key, Logo } from './Shell.jsx'
@@ -56,7 +58,7 @@ function Film() {
     const tall = scenes[0].offsetHeight
     const t = Math.min(list.length, Math.max(0, -root.current.getBoundingClientRect().top / tall))
     stage.current?.progress(t)
-    setAt(Math.round(t))
+    setAt(t < 0.85 ? 0 : Math.round(t)) // the list waits until the opening words have left
   }, [list])
   useEffect(() => {
     measure()
@@ -102,25 +104,52 @@ function Film() {
 
 export default function Home() {
   const { home } = site
-  const { intro, highlights, closing, cta } = home
+  const { intro, categories, featured, highlights, closing, cta } = home
   return (
     <>
-      <title>{`${home.pageTitle} (demo)`}</title>
+      <title>{home.pageTitle}</title>
+      <meta name="description" content={home.meta} />
       <Film />
       <section className="belief">
         <div className="wrap">
           <h2>{intro.title}</h2>
           <div><p>{intro.text}</p><Go to={intro.link.to}>{intro.link.label}</Go></div>
         </div>
+      </section>
+      <section className="rooms" aria-labelledby="rooms-title">
+        <div className="wrap"><h2 id="rooms-title">{categories.title}</h2></div>
+        <ul>
+          {categories.items.map((c) => {
+            const slug = c.to.split('category=')[1]
+            const piece = pieces().find((p) => p.category === slug)
+            return (
+              <li key={c.name}>
+                <Link to={c.to} viewTransition>
+                  {(c.image || piece) && <img src={c.image || pictureOf(piece)} alt="" width="1200" height="1200" loading="lazy" />}
+                  <span><strong>{c.name}</strong><span>{c.text}</span><span className="go">{c.link}</span></span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+      <section className="belief is-second">
+        <div className="wrap">
+          <h2>{featured.title}</h2>
+          <div><p>{featured.text}</p><Go to={featured.link.to}>{featured.link.label}</Go></div>
+        </div>
+        <h2 className="wrap belief-why">{highlights.title}</h2>
         <ul className="wrap">
           {highlights.items.map((h) => <li key={h.name}><h3>{h.name}</h3><p>{h.text}</p></li>)}
         </ul>
       </section>
+      <Reviews />
       <section className="closing">
         <div className="wrap">
           <Logo />
           <h2>{closing.title}</h2>
-          <Key to={cta.button.to}>{cta.button.label}</Key>
+          <p>{closing.text}</p>
+          <div className="closing-keys"><Key to={cta.button.to}>{cta.button.label}</Key><Go to={closing.button.to}>{closing.button.label}</Go></div>
         </div>
       </section>
     </>
