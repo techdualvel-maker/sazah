@@ -3,7 +3,6 @@
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { METALS, wornBy } from './colours.js'
 
@@ -12,11 +11,11 @@ const TAU = Math.PI * 2
 // How each cloth behaves. pleat: depth of the folds, crinkle: crushed texture, weave: visible threads,
 // glow: light passing through, rough: how softly it takes the light.
 const FABRICS = {
-  'Chiffon': { pleat: 0.95, crinkle: 0, weave: 0.1, glow: 0.25, rough: 0.4 },
-  'Crushed': { pleat: 0.85, crinkle: 1, weave: 0, glow: 0.04, rough: 0.4 },
-  'Malaysian Cotton': { pleat: 0.7, crinkle: 0, weave: 1, glow: 0.05, rough: 0.85 },
-  'Malaysian Satin': { pleat: 1.15, crinkle: 0, weave: 0, glow: 0.05, rough: 0.31 },
-  'Malaysian Chiffon': { pleat: 1.1, crinkle: 0, weave: 0, glow: 0.12, rough: 0.27 },
+  'Chiffon': { pleat: 0.95, crinkle: 0, weave: 0.45, glow: 0.2, rough: 0.78 },
+  'Crushed': { pleat: 0.85, crinkle: 1, weave: 0.2, glow: 0.04, rough: 0.76 },
+  'Malaysian Cotton': { pleat: 0.7, crinkle: 0, weave: 1, glow: 0.04, rough: 0.96 },
+  'Malaysian Satin': { pleat: 1.15, crinkle: 0, weave: 0, glow: 0.04, rough: 0.5 },
+  'Malaysian Chiffon': { pleat: 1.1, crinkle: 0, weave: 0.35, glow: 0.12, rough: 0.7 },
 }
 /* ---------- Materials ---------- */
 /** Keeps a single glint from flaring across the picture. */
@@ -28,13 +27,13 @@ function calm(material, most) {
   return material
 }
 const gold = (rough = 0.16) => {
-  const m = calm(new THREE.MeshStandardMaterial({ color: METALS[0].color, metalness: 1, roughness: rough, envMapIntensity: 1.25 }), 5)
+  const m = calm(new THREE.MeshStandardMaterial({ color: METALS[0].color, metalness: 1, roughness: rough + 0.16, envMapIntensity: 0.95 }), 1.6)
   m.userData.metal = true // takes the chosen finish
   return m
 }
-const gem = () => calm(new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.03, flatShading: true, envMapIntensity: 1.5, emissive: '#5d6b78', emissiveIntensity: 0.22 }), 7)
-const emerald = () => new THREE.MeshPhysicalMaterial({ color: '#0a7f58', metalness: 0.45, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, flatShading: true, envMapIntensity: 1.7, emissive: '#04543a', emissiveIntensity: 0.55 })
-const pearl = (color = '#e6d3c5') => new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.6, sheenColor: new THREE.Color('#ffd9d9'), iridescence: 0.35, iridescenceIOR: 1.5, envMapIntensity: 0.42 })
+const gem = () => calm(new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.14, flatShading: true, envMapIntensity: 0.95, emissive: '#93a0ae', emissiveIntensity: 0.42 }), 1.8)
+const emerald = () => new THREE.MeshPhysicalMaterial({ color: '#0a7f58', metalness: 0.45, roughness: 0.16, clearcoat: 0.5, clearcoatRoughness: 0.15, flatShading: true, envMapIntensity: 1.1, emissive: '#04543a', emissiveIntensity: 0.55 })
+const pearl = (color = '#e6d3c5') => new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.4, sheen: 0.6, sheenColor: new THREE.Color('#ffd9d9'), iridescence: 0.35, iridescenceIOR: 1.5, envMapIntensity: 0.42 })
 
 /* ---------- Shapes ---------- */
 function surface(fn, nu, nv, closedV = true) {
@@ -96,8 +95,8 @@ function jewelRing(R = 0.3) {
 }
 
 function silk(detail) {
-  const uniforms = { uRing: { value: 1.2 }, uPleat: { value: 1 }, uAbove: { value: new THREE.Color() }, uBelow: { value: new THREE.Color() }, uFeelA: { value: new THREE.Vector4() }, uFeelB: { value: new THREE.Vector4() } }
-  const material = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.45, sheen: 0.16, sheenRoughness: 0.45, specularIntensity: 0.8, side: THREE.DoubleSide, envMapIntensity: 0.4 })
+  const uniforms = { uRing: { value: 1.2 }, uPleat: { value: 1 }, uAbove: { value: new THREE.Color() }, uBelow: { value: new THREE.Color() }, uFrom: { value: new THREE.Color() }, uDye: { value: 99 }, uFeelA: { value: new THREE.Vector4() }, uFeelB: { value: new THREE.Vector4() } }
+  const material = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.45, sheen: 0.12, sheenRoughness: 0.7, specularIntensity: 0.5, side: THREE.DoubleSide, envMapIntensity: 0.4 })
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
@@ -106,7 +105,8 @@ function silk(detail) {
         // q.x runs round the bundle, q.y along its length. Every wave count is whole, so it closes.
         vec4 drape(vec2 q) {
           float d = q.y - uRing, a = abs(d);
-          float open = 1.0 - exp(-a * 1.05);
+          a = a * a / (a + 0.22); // the throat stays slim for the depth of the ring, so no fold cuts through it
+          float open = 1.0 - exp(-a * 1.15);
           float slip = q.y - uRing * 0.45;
           float w = q.x + 0.16 * sin(q.x * 2.0 + slip * 0.6) + 0.09 * sin(q.x * 3.0 - slip * 0.9 + 1.0);
           float tight = 0.62 * sin(w * 13.0 + slip * 0.4) + 0.38 * sin(w * 21.0 - slip * 0.7);
@@ -127,7 +127,7 @@ function silk(detail) {
       .replace('#include <begin_vertex>', 'vec3 transformed = here.xyz;')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uRing; uniform vec3 uAbove, uBelow; uniform vec4 uFeelA, uFeelB; // x crinkle, y weave, z glow, w roughness
+        uniform float uRing, uDye; uniform vec3 uAbove, uBelow, uFrom; uniform vec4 uFeelA, uFeelB; // x crinkle, y weave, z glow, w roughness
         varying float vFold; varying float vNear; varying vec2 vCloth;
         float hash1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -135,7 +135,7 @@ function silk(detail) {
         float crease(vec2 p) { return 1.0 - abs(grain(p) * 2.0 - 1.0); }
         float crush(vec2 q) { q += grain(q * vec2(5.0, 2.0)) * 0.14; return crease(q * vec2(17.0, 2.2)) * 0.6 + crease(q * vec2(34.0, 5.0)) * 0.3 + crease(q * vec2(11.0, 6.0) + 7.0) * 0.3; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float side = step(uRing, vCloth.y); vec4 feel = mix(uFeelB, uFeelA, side); diffuseColor.rgb *= mix(uBelow, uAbove, side);
+        float side = step(uRing, vCloth.y); vec4 feel = mix(uFeelB, uFeelA, side); diffuseColor.rgb *= mix(mix(uBelow, uAbove, side), uFrom, smoothstep(uDye - 0.7, uDye, vNear + 0.12 * vFold));
         float valley = smoothstep(-0.9, 0.5, vFold);
         float shade = mix(0.3, 1.0, valley) * mix(0.35, 1.0, smoothstep(0.08, 0.55, vNear));
         vec2 thread = vCloth * vec2(150.0, 150.0);
@@ -297,7 +297,7 @@ function clutch() {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
     g.setIndex(index)
     g.computeVertexNormals()
-    const lacquer = new THREE.MeshPhysicalMaterial({ color: '#0a5a44', roughness: 0.32, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1, side: THREE.DoubleSide })
+    const lacquer = new THREE.MeshPhysicalMaterial({ color: '#0a5a44', roughness: 0.55, metalness: 0.1, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.9, side: THREE.DoubleSide })
     return new THREE.Mesh(g, lacquer)
   }
   const curve = (points, closed = false) => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed)
@@ -381,7 +381,7 @@ const backdrop = () => {
 /* ---------- The stage ---------- */
 /**
  * poses(progress, narrow) returns { room, name: { x, y, s, turn } } for every model on stage. Silk also takes
- * the cloth `above` and `below` the ring (with aboveColor and belowColor if chosen), where the `ring` rests, and how `free` the pointer is to move it.
+ * the cloth `above` and `below` the ring (with aboveColor and belowColor if chosen), a colour being replaced (fromColor, with `dye` for how far the new one has spread), where the `ring` rests, and how `free` the pointer is to move it.
  * Returns null when WebGL is missing, so the page can show a still picture instead.
  */
 export function openStage(canvas, { models, poses, root = canvas.parentElement }) {
@@ -404,7 +404,7 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
   key.position.set(-4, 4, 5)
   const rim = new THREE.DirectionalLight('#bcd0ff', 0.8)
   rim.position.set(5, 2, -4)
-  const hand = new THREE.PointLight('#ffe2b8', 5, 9, 1.8) // follows the pointer
+  const hand = new THREE.PointLight('#ffe2b8', 2.4, 9, 1.8) // follows the pointer
   hand.position.set(0, 0, 3)
   scene.add(key, rim, hand)
 
@@ -421,10 +421,6 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })
   const composer = new EffectComposer(renderer, target)
   composer.addPass(new RenderPass(scene, camera))
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.09, 0.5, 2.2)
-  const bloomSize = bloom.setSize.bind(bloom)
-  bloom.setSize = (w, h) => bloomSize(w / 2, h / 2) // glow is soft anyway, and this halves its cost
-  composer.addPass(bloom)
   composer.addPass(new OutputPass())
 
   let width = 1
@@ -489,6 +485,9 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
       const { above, below } = p
       u.uAbove.value.set(p.aboveColor ?? wornBy(above).color)
       u.uBelow.value.set(p.belowColor ?? wornBy(below).color)
+      // A newly chosen colour spreads out of the ring; `dye` is how far it has come.
+      u.uFrom.value.set(p.fromColor ?? '#ffffff')
+      u.uDye.value = p.dye ?? 99
       for (const [v, name_] of [[u.uFeelA.value, above], [u.uFeelB.value, below]]) {
         const f = FABRICS[name_] ?? FABRICS.Chiffon
         v.set(f.crinkle, f.weave, f.glow, f.rough)

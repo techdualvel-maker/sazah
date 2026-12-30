@@ -52,8 +52,6 @@ export function Vault() {
 }
 
 const REST = 0.3
-const OUT = 3.4
-const soft = (v) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t) }
 
 function View({ piece }) {
   const model = modelOf(piece.type)
@@ -61,7 +59,7 @@ function View({ piece }) {
   const list = silk ? CLOTHS : METALS
   const [colour, setColour] = useState(silk ? wornBy(piece.type) : METALS[0])
   const stage = useRef(null)
-  // The ring runs down the cloth, leaving the new colour behind it, then comes back in from the top.
+  // The ring stays where it is and the new colour spreads out of it, up and down the cloth.
   const change = useRef({ from: colour, to: colour, start: -1e9 })
   const pick = (next) => {
     change.current = { from: colour, to: next, start: performance.now() }
@@ -69,17 +67,16 @@ function View({ piece }) {
     stage.current?.progress(0)
   }
   const poses = (_, narrow) => {
-    const size = STAND[model].s * (narrow ? 0.63 : 1.08)
-    const pose = { x: 0, y: STAND[model].y * size + (narrow ? (silk ? 0.5 : 0.85) : 0), s: size }
+    const size = STAND[model].s * (narrow ? 0.54 : 0.82)
+    const pose = { x: 0, y: STAND[model].y * size + (narrow ? (silk ? 0.5 : 0.66) : 0), s: size }
     if (!silk) return { room: roomOf(piece.type), [model]: { ...pose, metal: colour.color } }
     const { from, to, start } = change.current
     const age = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 9 : (performance.now() - start) / 1000
-    const leaving = age < 1.15
     return {
       room: to.room,
       silk: {
-        ...pose, above: piece.type, below: piece.type, aboveColor: to.color, belowColor: leaving ? from.color : to.color,
-        ring: leaving ? REST - soft(age / 1.15) * (REST + OUT) : OUT - soft((age - 1.15) / 1.3) * (OUT - REST), free: soft(age - 2.2),
+        ...pose, above: piece.type, below: piece.type, aboveColor: to.color, belowColor: to.color, ring: REST,
+        fromColor: from.color, dye: age < 1.8 ? 0.2 + 7 * (age / 1.8) ** 1.6 : 99,
       },
     }
   }
