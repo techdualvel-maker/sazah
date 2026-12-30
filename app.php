@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Serves the React site: the live design, at /demo the proposed gold-logo design, and at /first-design
+// Serves the React site: the live design, at /demo the previous design, and at /first-design
 // the first design, whose app also holds the admin. It adds the current content to the page, so
 // visitors never see old words flash by, and writes each page's own title and description, so search
 // engines and link previews see them without running any script. If the database is down, the
@@ -75,6 +75,9 @@ $routes = [
 foreach ($site['products'] ?? seed()['items'] as $product) {
     $routes['/products/' . $product['slug']] = [$product['name'] . ' | SAZAH', $product['summary']];
 }
+if (!in_array('Malaysian Satin', array_column($site['products'] ?? [], 'type'), true)) { // shown until it is added in the admin: see demo/src/pieces.js
+    $routes += ['/products/malaysian-satin-hijabs' => ['Malaysian Satin Hijabs | SAZAH', 'Smooth drapes with a soft, luminous finish.']];
+}
 foreach ($support as $slug => $page) {
     $routes["/support/$slug"] = [$page['title'] . ' | SAZAH', $page['meta']];
 }
@@ -103,11 +106,11 @@ if ($path === '/sitemap.xml') {
 }
 
 $admin = $path === '/admin' || str_starts_with($path, '/admin/');
-$gold = $path === '/demo' || str_starts_with($path, '/demo/');
+$previous = $path === '/demo' || str_starts_with($path, '/demo/');
 $first = $path === '/first-design' || str_starts_with($path, '/first-design/');
-$demo = $gold || $first;
+$demo = $previous || $first;
 if ($demo) {
-    $path = '/' . trim(substr($path, strlen($gold ? '/demo' : '/first-design')), '/');
+    $path = '/' . trim(substr($path, strlen($previous ? '/demo' : '/first-design')), '/');
 }
 $known = isset($routes[$path]);
 [$title, $description] = $admin ? ['SAZAH admin', ''] : ($routes[$path] ?? $routes['/']);
@@ -163,6 +166,6 @@ $data = $site && !$admin
     ? '<script type="application/json" id="sazah-data">' . json_encode($site, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>'
     : '';
 
-$html = (string) file_get_contents(__DIR__ . ($gold ? '/gold.html' : ($admin || $first ? '/demo.html' : '/index.html')));
+$html = (string) file_get_contents(__DIR__ . ($previous ? '/previous.html' : ($admin || $first ? '/demo.html' : '/index.html')));
 $html = (string) preg_replace_callback('~<!-- page:start -->.*<!-- page:end -->~s', fn () => $tags, $html);
 echo str_replace('<div id="root"></div>', '<div id="root"></div>' . $data, $html);
