@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
 
-// Serves the React site: the live design, and at /demo the first design, whose app also holds the
-// admin. It adds the current content to the page, so visitors never see old words flash by, and
-// writes each page's own title and description, so search engines and link previews see them
-// without running any script. If the database is down, the built-in content still shows.
+// Serves the React site: the live design, at /demo the proposed gold-logo design, and at /first-design
+// the first design, whose app also holds the admin. It adds the current content to the page, so
+// visitors never see old words flash by, and writes each page's own title and description, so search
+// engines and link previews see them without running any script. If the database is down, the
+// built-in content still shows.
 require __DIR__ . '/api/lib.php';
 
 /** The business details search engines read, in schema.org's format. */
@@ -102,9 +103,11 @@ if ($path === '/sitemap.xml') {
 }
 
 $admin = $path === '/admin' || str_starts_with($path, '/admin/');
-$demo = $path === '/demo' || str_starts_with($path, '/demo/');
+$gold = $path === '/demo' || str_starts_with($path, '/demo/');
+$first = $path === '/first-design' || str_starts_with($path, '/first-design/');
+$demo = $gold || $first;
 if ($demo) {
-    $path = '/' . trim(substr($path, 5), '/');
+    $path = '/' . trim(substr($path, strlen($gold ? '/demo' : '/first-design')), '/');
 }
 $known = isset($routes[$path]);
 [$title, $description] = $admin ? ['SAZAH admin', ''] : ($routes[$path] ?? $routes['/']);
@@ -160,6 +163,6 @@ $data = $site && !$admin
     ? '<script type="application/json" id="sazah-data">' . json_encode($site, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>'
     : '';
 
-$html = (string) file_get_contents(__DIR__ . ($admin || $demo ? '/demo.html' : '/index.html'));
+$html = (string) file_get_contents(__DIR__ . ($gold ? '/gold.html' : ($admin || $first ? '/demo.html' : '/index.html')));
 $html = (string) preg_replace_callback('~<!-- page:start -->.*<!-- page:end -->~s', fn () => $tags, $html);
 echo str_replace('<div id="root"></div>', '<div id="root"></div>' . $data, $html);

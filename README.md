@@ -6,7 +6,8 @@ The public website (React), an admin for SAZAH's team, and a small PHP and MySQL
 | --- | --- | --- |
 | Website | `site/` | The live design: Home, Products, About, Contact and Support pages, with WhatsApp enquiries |
 | Admin | `src/admin/`, opened at `/admin` | Dashboard, leads, lead sources, forms, pages, products and categories, media, Google reviews, SEO, header and footer, settings (contact details, team, backup) |
-| First design | `src/`, opened at `/demo` | The earlier design of the same website, kept for reference |
+| Demo | `demo/`, opened at `/demo` | A proposed redesign around the 2026 gold logo. Its contact form sends nothing |
+| First design | `src/`, opened at `/first-design` | The earlier design of the same website, kept for reference |
 | Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
 
 The logo and the six brand colours are fixed in the code and cannot be changed from the admin.
@@ -87,15 +88,19 @@ If the designer supplies a transparent PNG or SVG, delete `sazah-logo.webp` and 
 `sazah-logo.png` or `sazah-logo.svg`. The silk images in `public/silk/` were rendered from the six brand
 colours by `tools/render_silk.py`.
 
-## Two designs, one website
+## Three designs, one website
 
-`site/` is the live design. `src/` is the first design, kept at `/demo`, and it also holds the admin.
+`site/` is the live design. `demo/` is the proposed gold-logo design, at `/demo`. `src/` is the first design,
+kept at `/first-design`, and it also holds the admin.
 
-- Both use the same logo file, wording, products, support pages and inbox, so nothing is kept twice. Shared
+- All use the same wording, products and support pages, so nothing is kept twice. The demo has its own logo,
+  cut from `brand-source/sazah-logo-2026-gold.png`, and its own concept pictures in `demo/src/img/`. Shared
   content lives in `src/content/`.
-- `npm run dev` runs the live design on http://localhost:5173; `npm run dev:demo` runs the first design on
-  http://localhost:5174/demo and the admin on http://localhost:5174/admin.
-- `npm run build` writes the first design's page to `dist/demo.html` and the live one to `dist/index.html`.
+- `npm run dev` runs the live design on http://localhost:5173; `npm run dev:demo` runs the
+  demo on http://localhost:5175/demo; `npm run dev:first` runs the first design on
+  http://localhost:5174/first-design and the admin on http://localhost:5174/admin.
+- `npm run build` writes the first design's page to `dist/demo.html`, the demo's to `dist/gold.html` and the
+  live one to `dist/index.html`.
   `server/app.php` chooses between them. Search engines are asked to list only the live design.
 - "Enquire about this piece" opens a form. Sending it opens WhatsApp with the product name and answers typed
   in, and saves a copy under Leads. The number comes from Settings, Contact & social in the admin.
