@@ -109,6 +109,9 @@ $demo = $gold || $first;
 if ($demo) {
     $path = '/' . trim(substr($path, strlen($gold ? '/demo' : '/first-design')), '/');
 }
+if ($gold) { // shown in the demo before it is added in the admin: see demo/src/pieces.js
+    $routes += ['/products/malaysian-satin-hijabs' => ['Malaysian Satin Hijabs | SAZAH', 'Smooth drapes with a soft, luminous finish.']];
+}
 $known = isset($routes[$path]);
 [$title, $description] = $admin ? ['SAZAH admin', ''] : ($routes[$path] ?? $routes['/']);
 $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
