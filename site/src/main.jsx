@@ -12,7 +12,7 @@ import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import Support from './pages/Support.jsx'
 
-// The same addresses as the first design at /demo, so links saved in the admin work in both.
+// The previous design, kept at /demo. Same addresses as the live design, so links saved in the admin work in both.
 const router = createBrowserRouter([
   {
     element: <Shell />,
@@ -26,7 +26,7 @@ const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-])
+], { basename: '/demo' })
 
 await loadSite()
 const { favicon } = site.settings

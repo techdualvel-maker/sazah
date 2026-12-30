@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import RichText from '../../src/components/RichText.jsx'
 import { site } from '../../src/content/live.js'
-import { formOf } from '../../src/content/settings.js'
+import { arranged, formOf } from '../../src/content/settings.js'
 import { sendMessage, whatsapp } from '../../site/src/contact.js'
 import Questions from '../../site/src/parts/Questions.jsx'
 import Reviews from '../../site/src/parts/Reviews.jsx'
@@ -14,6 +14,7 @@ import artwork from './img/logo-artwork.webp'
 export function About() {
   const { about } = site
   const { story, mark, philosophy, values, closing } = about
+  const shown = Object.fromEntries(arranged(site.layout.about, 'about').map((s) => [s.id, s.show]))
   const { hash } = useLocation()
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
   return (
@@ -23,20 +24,19 @@ export function About() {
       <section className="open wrap"><h1>{about.title}</h1><p>{about.lead}</p></section>
       {/* The artwork exactly as supplied, on its own silk, never cropped. */}
       <img className="artwork" src={artwork} alt="The SAZAH logo in gold on silk" width="2200" height="736" />
-      <section className="mark wrap">
+      {shown.mark && <section className="mark wrap">
         <h2>{mark.title}</h2>
         <ul>{mark.items.map((m) => <li key={m.name}><h3>{m.name}</h3><p>{m.text}</p></li>)}</ul>
-      </section>
-      <section className="pair"><div className="wrap">
-        <div><h3>{story.label}</h3><h2>{story.title}</h2><p>{story.text}</p></div>
-        <div id="philosophy"><h3>{philosophy.label}</h3><h2>{philosophy.title}</h2><p>{philosophy.text}</p></div>
-      </div></section>
-      <section className="values wrap">
-        <h2>{values.title}</h2>
-        <dl>{values.items.map((v) => <div key={v.name}><dt>{v.name}</dt><dd>{v.text}</dd></div>)}</dl>
-        <div className="values-end"><h2>{closing.title}</h2><Key to={closing.button.to}>{closing.button.label}</Key></div>
-      </section>
-      <Reviews />
+      </section>}
+      {(shown.story || shown.philosophy) && <section className="pair"><div className="wrap">
+        {shown.story && <div><h3>{story.label}</h3><h2>{story.title}</h2><p>{story.text}</p></div>}
+        {shown.philosophy && <div id="philosophy"><h3>{philosophy.label}</h3><h2>{philosophy.title}</h2><p>{philosophy.text}</p></div>}
+      </div></section>}
+      {(shown.values || shown.closing) && <section className="values wrap">
+        {shown.values && <><h2>{values.title}</h2><dl>{values.items.map((v) => <div key={v.name}><dt>{v.name}</dt><dd>{v.text}</dd></div>)}</dl></>}
+        {shown.closing && <div className="values-end"><h2>{closing.title}</h2><Key to={closing.button.to}>{closing.button.label}</Key></div>}
+      </section>}
+      {shown.reviews && <Reviews />}
     </>
   )
 }
@@ -48,7 +48,7 @@ const Topics = () => (
   </nav>
 )
 
-/** The same form as the live website: messages arrive in the admin, under Leads. */
+/** Messages arrive in the admin, under Leads. */
 export function Contact() {
   const [params] = useSearchParams()
   const piece = pieces().find((p) => p.slug === params.get('piece'))

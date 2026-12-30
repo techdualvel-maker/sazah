@@ -14,6 +14,7 @@ export function Vault() {
   const chosen = params.get('category')
   const pick = (slug) => setParams(slug ? { category: slug } : {}, { replace: true, preventScrollReset: true })
   const all = pieces()
+  if (params.get('piece')) return <Navigate to={`/products/${params.get('piece')}`} replace /> // older links
   return (
     <section className="vault">
       <title>{copy.pageTitle}</title>

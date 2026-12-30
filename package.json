@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite site",
-    "dev:demo": "vite demo",
+    "dev": "vite demo",
+    "dev:demo": "vite site",
     "dev:first": "vite --port 5174",
-    "build": "vite build && mv dist/index.html dist/demo.html && vite build demo && mv dist/index.html dist/gold.html && vite build site && node tools/package.mjs",
+    "build": "vite build && mv dist/index.html dist/demo.html && vite build site && mv dist/index.html dist/previous.html && vite build demo && node tools/package.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

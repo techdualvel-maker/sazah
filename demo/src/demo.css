@@ -54,6 +54,9 @@ main:focus { outline: none; }
 .head .menu nav { display: grid; gap: 4px; margin-top: 12vh; }
 .head .menu nav a { font: 400 3.3rem/1.2 var(--title); letter-spacing: -.02em; }
 
+.closed { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 40px var(--gut); text-align: center; }
+.closed h1 { font-size: clamp(2.6rem, 6vw, 5.6rem); }
+
 /* The film */
 .film { position: relative; background: #02130f; }
 .film-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }

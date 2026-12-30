@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { site } from '../../src/content/live.js'
+import { arranged } from '../../src/content/settings.js'
 import Reviews from '../../site/src/parts/Reviews.jsx'
 import { modelOf, roomOf, STAND } from './models.js'
 import { categoryOf, pictureOf, pieces } from './pieces.js'
@@ -104,19 +105,20 @@ function Film() {
 
 export default function Home() {
   const { home } = site
+  const shown = Object.fromEntries(arranged(site.layout.home, 'home').map((s) => [s.id, s.show])) // hidden or shown in the admin under Pages
   const { intro, categories, featured, highlights, closing, cta } = home
   return (
     <>
       <title>{home.pageTitle}</title>
       <meta name="description" content={home.meta} />
       <Film />
-      <section className="belief">
+      {shown.intro && <section className="belief">
         <div className="wrap">
           <h2>{intro.title}</h2>
           <div><p>{intro.text}</p><Go to={intro.link.to}>{intro.link.label}</Go></div>
         </div>
-      </section>
-      <section className="rooms" aria-labelledby="rooms-title">
+      </section>}
+      {shown.categories && <section className="rooms" aria-labelledby="rooms-title">
         <div className="wrap"><h2 id="rooms-title">{categories.title}</h2></div>
         <ul>
           {categories.items.map((c) => {
@@ -132,26 +134,25 @@ export default function Home() {
             )
           })}
         </ul>
-      </section>
-      <section className="belief is-second">
-        <div className="wrap">
+      </section>}
+      {(shown.featured || shown.highlights) && <section className="belief is-second">
+        {shown.featured && <div className="wrap">
           <h2>{featured.title}</h2>
           <div><p>{featured.text}</p><Go to={featured.link.to}>{featured.link.label}</Go></div>
-        </div>
-        <h2 className="wrap belief-why">{highlights.title}</h2>
-        <ul className="wrap">
+        </div>}
+        {shown.highlights && <><h2 className="wrap belief-why">{highlights.title}</h2><ul className="wrap">
           {highlights.items.map((h) => <li key={h.name}><h3>{h.name}</h3><p>{h.text}</p></li>)}
-        </ul>
-      </section>
-      <Reviews />
-      <section className="closing">
+        </ul></>}
+      </section>}
+      {shown.reviews && <Reviews />}
+      {shown.closing && <section className="closing">
         <div className="wrap">
           <Logo />
           <h2>{closing.title}</h2>
           <p>{closing.text}</p>
           <div className="closing-keys"><Key to={cta.button.to}>{cta.button.label}</Key><Go to={closing.button.to}>{closing.button.label}</Go></div>
         </div>
-      </section>
+      </section>}
     </>
   )
 }

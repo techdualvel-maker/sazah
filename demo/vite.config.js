@@ -1,5 +1,5 @@
-// The proposed gold-logo design. Its page becomes dist/gold.html, which server/app.php shows at /demo.
-// See package.json for the order. Run with `npm run dev:demo`.
+// The live website: silk drawn through a jewelled ring. Its page becomes dist/index.html.
+// See package.json for the order. Run with `npm run dev`.
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -12,7 +12,7 @@ export default defineConfig({
   plugins: [react()],
   build: { outDir: here('../dist'), emptyOutDir: false, copyPublicDir: false },
   server: {
-    port: 5175,
+    port: 5173,
     fs: { allow: [here('..')] },
     proxy: { '/api': 'http://localhost:8080', '/uploads': 'http://localhost:8080' },
   },

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { site } from '../../src/content/live.js'
+import { isAdminBrowser } from '../../src/content/sources.js'
 import { whatsapp } from '../../site/src/contact.js'
+import { countVisit } from '../../site/src/visits.js'
 import Social, { Mark } from '../../site/src/parts/Social.jsx'
 import { pieces } from './pieces.js'
 import logo from './img/logo.webp'
@@ -33,7 +35,9 @@ function Header() {
   const links = site.header.menu.filter((m) => m.show).map(({ to, label }) => (to.startsWith('/')
     ? <NavLink key={to} to={to} end={to === '/'} viewTransition onClick={() => menu.current?.close()}>{label}</NavLink>
     : <a key={to} href={to} target="_blank" rel="noreferrer">{label}</a>))
-  const { announcement } = site.header
+  const { announcement, button } = site.header
+  const target = button.action === 'whatsapp' ? whatsapp(site.settings.chat.message) : button.to
+  if (button.show && target) links.push(target.startsWith('/') ? <Link key="button" to={target} viewTransition onClick={() => menu.current?.close()}>{button.label}</Link> : <a key="button" href={target} target="_blank" rel="noreferrer">{button.label}</a>)
   return (
     <header className={`head${solid ? ' is-solid' : ''}`}>
       {announcement.show && announcement.text && <p className="head-news">{announcement.text} {announcement.label && announcement.to && <a href={announcement.to}>{announcement.label}</a>}</p>}
@@ -81,7 +85,25 @@ function Chat() {
   return show && to && <a className="chat" href={to} target="_blank" rel="noreferrer" aria-label="Chat with SAZAH on WhatsApp"><Mark name="WhatsApp" size={28} /></a>
 }
 
+/** Shown to visitors while the website is closed for changes. Signed-in administrators still see the site. */
+function Closed() {
+  const { title, text } = site.settings.maintenance
+  return (
+    <main className="closed">
+      <title>{title}</title>
+      <Logo eager />
+      <h1>{title}</h1>
+      <p>{text}</p>
+      <Social />
+    </main>
+  )
+}
+
 export default function Shell() {
+  const { pathname } = useLocation()
+  const closed = site.settings.maintenance.on && !isAdminBrowser()
+  useEffect(() => { if (!closed) countVisit(pathname) }, [pathname, closed])
+  if (closed) return <Closed />
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>

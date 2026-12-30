@@ -5,7 +5,7 @@ import { RouterProvider } from 'react-router/dom'
 import '@fontsource-variable/bodoni-moda/opsz.css'
 import '@fontsource-variable/hanken-grotesk/wght.css'
 import './demo.css'
-import { loadSite } from '../../src/content/live.js'
+import { loadSite, site } from '../../src/content/live.js'
 import Shell from './Shell.jsx'
 import Home from './Home.jsx'
 import { Piece, Vault } from './Pieces.jsx'
@@ -22,9 +22,10 @@ const router = createBrowserRouter([{
     { path: '/support/:slug?', element: <Support /> },
     { path: '*', element: <Navigate to="/" replace /> },
   ],
-}], { basename: '/demo' })
+}])
 
-// Same wording and products as the live site. The demo only reads them.
 await loadSite()
+const { favicon } = site.settings
+if (favicon) document.querySelector('link[rel="icon"]').href = favicon
 document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())
 createRoot(document.getElementById('root')).render(<StrictMode><RouterProvider router={router} /></StrictMode>)

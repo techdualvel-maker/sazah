@@ -4,7 +4,6 @@ import logo from '../../src/assets/brand/sazah-logo.webp' // the official file, 
 import { site } from '../../src/content/live.js'
 import { isAdminBrowser } from '../../src/content/sources.js'
 import { callLink, whatsapp } from './contact.js'
-import { countVisit } from './visits.js'
 import { pieces } from './pieces.js'
 import Social, { Mark } from './parts/Social.jsx'
 
@@ -134,9 +133,8 @@ function Closed() {
 }
 
 export default function Shell() {
-  const { pathname } = useLocation()
   const closed = site.settings.maintenance.on && !isAdminBrowser()
-  useEffect(() => { if (!closed) countVisit(pathname) }, [pathname, closed])
+  // Visits are counted by the live design only.
   if (closed) return <Closed />
   return (
     <>
