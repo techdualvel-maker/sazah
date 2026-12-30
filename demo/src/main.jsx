@@ -2,22 +2,22 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import '@fontsource/marcellus/latin-400.css'
-import '@fontsource-variable/figtree/wght.css'
+import '@fontsource-variable/bodoni-moda/opsz.css'
+import '@fontsource-variable/hanken-grotesk/wght.css'
 import './demo.css'
 import { loadSite } from '../../src/content/live.js'
-import Layout from './Layout.jsx'
+import Shell from './Shell.jsx'
 import Home from './Home.jsx'
-import About from './About.jsx'
-import Products from './Products.jsx'
-import { Contact, Support } from './Help.jsx'
+import { Piece, Vault } from './Pieces.jsx'
+import { About, Contact, Support } from './Words.jsx'
 
 const router = createBrowserRouter([{
-  element: <Layout />,
+  element: <Shell />,
   children: [
     { path: '/', element: <Home /> },
+    { path: '/products', element: <Vault /> },
+    { path: '/products/:slug', element: <Piece /> },
     { path: '/about', element: <About /> },
-    { path: '/products', element: <Products /> },
     { path: '/contact', element: <Contact /> },
     { path: '/support/:slug?', element: <Support /> },
     { path: '*', element: <Navigate to="/" replace /> },

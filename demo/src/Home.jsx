@@ -1,161 +1,126 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { site } from '../../src/content/live.js'
-import { useProducts } from '../../src/content/useProducts.js'
-import { Button, More, PieceImage, Star, Status } from './parts.jsx'
-import fold from './img/hero-fold.webp'
-import silk from './img/hero-silk.webp'
-import full from './img/logo-full.webp'
-import monogram from './img/monogram.webp'
-import swoosh from './img/swoosh.webp'
-import hijabs from './img/piece-malaysian-chiffon-hijabs.webp'
-import jewellery from './img/piece-adult-bracelets.webp'
-import accessories from './img/piece-hijab-accessories.webp'
+import { modelOf, roomOf, STAND } from './models.js'
+import { categoryOf, pictureOf, pieces } from './pieces.js'
+import { Go, Key, Logo } from './Shell.jsx'
+import Stage from './Stage.jsx'
 
-const panels = { hijabs, jewellery, accessories }
+const REST = 0.3 // where the ring waits
+const OUT = 3.1 // where it is out of sight
+const clamp = (v) => Math.min(1, Math.max(0, v))
+const soft = (v) => { const t = clamp(v); return t * t * (3 - 2 * t) }
 
-/** The gold monogram rests between two layers of silk. They part slightly with the pointer and the scroll. */
-function Hero() {
-  const { title, text, primary, secondary } = site.home.hero
-  const root = useRef(null)
+/**
+ * The film: scene 0 is the opening, then one scene per piece. Between two hijabs the ring runs down off
+ * the silk, turning it into the next cloth, and comes back in from the top. Jewellery rises into place.
+ */
+function direct(list, t, narrow) {
+  const last = list.length
+  const now = Math.min(last, Math.floor(t))
+  const move = clamp((t - now - 0.22) / 0.56) // each scene holds still before and after it changes
+  const scene = (i) => list[Math.max(0, Math.min(last, i) - 1)]
+  const cloth = (i) => (i <= last && modelOf(scene(i).type) === 'silk' ? scene(i).type : null)
+  const size = narrow ? 0.63 : 1
+  const out = { room: roomOf(scene(move > 0.5 ? now + 1 : now).type) }
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const el = root.current
-    let frame = 0
-    const goal = { x: 0, y: 0 }
-    const at = { x: 0, y: 0 }
-    const tick = () => {
-      at.x += (goal.x - at.x) * 0.07
-      at.y += (goal.y - at.y) * 0.07
-      el.style.setProperty('--px', at.x.toFixed(4))
-      el.style.setProperty('--py', at.y.toFixed(4))
-      frame = Math.abs(goal.x - at.x) + Math.abs(goal.y - at.y) > 0.002 ? requestAnimationFrame(tick) : 0
-    }
-    const wake = () => { frame ||= requestAnimationFrame(tick) }
-    const move = (e) => {
-      if (e.pointerType !== 'mouse') return
-      goal.x = e.clientX / window.innerWidth - 0.5
-      goal.y = e.clientY / window.innerHeight - 0.5
-      wake()
-    }
-    const scroll = () => el.style.setProperty('--sy', Math.min(1, window.scrollY / window.innerHeight).toFixed(4))
-    el.addEventListener('pointermove', move)
-    window.addEventListener('scroll', scroll, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      el.removeEventListener('pointermove', move)
-      window.removeEventListener('scroll', scroll)
-    }
-  }, [])
-
-  return (
-    <section className="hero" ref={root}>
-      <img className="hero-silk" src={silk} alt="" width="2184" height="1260" fetchPriority="high" />
-      <div className="hero-mark">
-        <img src={monogram} alt="SAZAH monogram" width="780" height="647" />
-        <span className="hero-glint" aria-hidden="true" />
-      </div>
-      <img className="hero-fold" src={fold} alt="" width="2184" height="1260" />
-      <div className="hero-copy wrap">
-        <h1>{title}</h1>
-        <p>{text}</p>
-        <div className="actions">
-          <Button to={primary.to}>{primary.label}</Button>
-          <More to={secondary.to}>{secondary.label}</More>
-        </div>
-      </div>
-    </section>
-  )
+  const here = cloth(now)
+  if (here) {
+    const next = cloth(now + 1)
+    const pose = { x: 0, y: narrow ? 0.5 : 0, s: size, free: 1 - soft(move * 5) * (1 - soft(move * 5 - 4)), turn: t * 0.9 }
+    if (!next) Object.assign(pose, { above: here, below: here, ring: REST, y: pose.y + soft(move * 1.4) * 9.5 })
+    else if (move < 0.5) Object.assign(pose, { above: next, below: here, ring: REST - soft(move * 2) * (REST + OUT) })
+    else Object.assign(pose, { above: cloth(now + 2) ?? next, below: next, ring: OUT - soft(move * 2 - 1) * (OUT - REST) })
+    out.silk = pose
+  }
+  const show = (i, y, turn) => {
+    const name = modelOf(scene(i).type)
+    if (name === 'silk' || i < 1 || i > last) return
+    out[name] = { x: 0, y: (STAND[name].y + (narrow ? 1.35 : 0)) * size + y, s: STAND[name].s * size, turn }
+  }
+  if (move < 1) show(now, soft(move * 1.15) * 5.6, move * 2.6)
+  if (now < last && move > 0) show(now + 1, -(1 - soft((move - 0.12) / 0.88)) * 5.6, (move - 1) * 2.6)
+  return out
 }
 
-/** Every piece by name. Pointing at, focusing or tapping a name brings up its picture. */
-function Pieces() {
-  const { title, text, link } = site.home.featured
-  const { items, status, retry } = useProducts()
+function Film() {
+  const { title, text, primary, secondary } = site.home.hero
+  const list = useMemo(pieces, [])
+  const models = useMemo(() => [...new Set(list.map((p) => modelOf(p.type)))], [list])
+  const root = useRef(null)
+  const stage = useRef(null)
   const [at, setAt] = useState(0)
+
+  const measure = useCallback(() => {
+    const scenes = root.current?.querySelectorAll('.scene')
+    if (!scenes?.length) return
+    const tall = scenes[0].offsetHeight
+    const t = Math.min(list.length, Math.max(0, -root.current.getBoundingClientRect().top / tall))
+    stage.current?.progress(t)
+    setAt(Math.round(t))
+  }, [list])
+  useEffect(() => {
+    measure()
+    window.addEventListener('scroll', measure, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => { window.removeEventListener('scroll', measure); window.removeEventListener('resize', measure) }
+  }, [measure])
+
+  // "Elegance, in your own way." opens either side of the silk.
+  const [first, ...rest] = title.replaceAll('\u00A0', ' ').split(/(?<=,)\s/)
   return (
-    <section className="pieces wrap">
-      <header>
-        <h2>{title}</h2>
-        <p>{text}</p>
-        <More to={link.to}>{link.label}</More>
-      </header>
-      {status !== 'ready' ? <Status status={status} retry={retry} /> : (
-        <div className="pieces-body">
-          <ul>
-            {items.map((p, i) => (
-              <li key={p.slug} className={i === at ? 'is-on' : ''} onPointerEnter={(e) => e.pointerType === 'mouse' && setAt(i)}>
-                <Link to={`/products?piece=${p.slug}`} onFocus={() => setAt(i)}>
-                  <span className="pieces-thumb"><PieceImage product={p} /></span>
-                  <span><strong>{p.name}</strong><span>{p.summary}</span></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="pieces-stage" aria-hidden="true">
-            {items.map((p, i) => <div key={p.slug} className={i === at ? 'is-on' : ''}><PieceImage product={p} /></div>)}
+    <section className="film" ref={root} aria-label="The collection">
+      <div className="film-stage">
+        <Stage models={models} rootSelector=".film" picture={pictureOf(list[0])} poses={(t, narrow) => direct(list, t, narrow)}
+          onReady={(s) => { stage.current = s; if (s) measure() }} />
+        <nav className="film-index" aria-label="Pieces" data-open={at > 0}>
+          {list.map((p, i) => (
+            <a key={p.slug} href={`#${p.slug}`} aria-current={at === i + 1 || undefined}
+              onClick={(e) => { e.preventDefault(); document.getElementById(p.slug).scrollIntoView({ behavior: 'smooth' }) }}>{p.name}</a>
+          ))}
+        </nav>
+      </div>
+      <div className="film-scenes">
+        <div className="scene is-open">
+          <h1><span>{first}</span> {rest.length > 0 && <span>{rest.join(' ')}</span>}</h1>
+          <div className="scene-foot">
+            <p>{text}</p>
+            <div><Key to={primary.to}>{primary.label}</Key><Go to={secondary.to}>{secondary.label}</Go></div>
           </div>
         </div>
-      )}
+        {list.map((p) => (
+          <article className="scene" key={p.slug} id={p.slug}>
+            <p className="scene-kind">{categoryOf(p)?.name}</p>
+            <h2>{p.name}</h2>
+            <p>{p.summary}</p>
+            <Go to={`/products/${p.slug}`}>Take a closer look</Go>
+          </article>
+        ))}
+      </div>
     </section>
   )
 }
 
 export default function Home() {
   const { home } = site
-  const { intro, categories, highlights, cta, closing } = home
+  const { intro, highlights, closing, cta } = home
   return (
     <>
       <title>{`${home.pageTitle} (demo)`}</title>
-      <Hero />
-
-      <section className="intro wrap">
-        <h2>{intro.title}</h2>
-        <div>
-          <p>{intro.text}</p>
-          <More to={intro.link.to}>{intro.link.label}</More>
+      <Film />
+      <section className="belief">
+        <div className="wrap">
+          <h2>{intro.title}</h2>
+          <div><p>{intro.text}</p><Go to={intro.link.to}>{intro.link.label}</Go></div>
         </div>
-        <img src={swoosh} alt="" width="1100" height="150" loading="lazy" />
-      </section>
-
-      <section className="styles">
-        <h2 className="wrap">{categories.title}</h2>
-        <ul>
-          {categories.items.map((c) => (
-            <li key={c.name}>
-              <Link to={c.to} viewTransition>
-                <img src={panels[c.to.split('category=')[1]] ?? hijabs} alt="" width="900" height="1125" loading="lazy" />
-                <span className="styles-text"><strong>{c.name}</strong><span>{c.text}</span></span>
-              </Link>
-            </li>
-          ))}
+        <ul className="wrap">
+          {highlights.items.map((h) => <li key={h.name}><h3>{h.name}</h3><p>{h.text}</p></li>)}
         </ul>
       </section>
-
-      <section className="choice">
-        <div className="wrap">
-          <div className="choice-window" aria-hidden="true" />
-          <div>
-            <h2>{highlights.title}</h2>
-            <ul>
-              {highlights.items.map((h) => <li key={h.name}><Star /><div><h3>{h.name}</h3><p>{h.text}</p></div></li>)}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <Pieces />
-
       <section className="closing">
-        <img className="closing-silk" src={silk} alt="" width="2184" height="1260" loading="lazy" />
         <div className="wrap">
-          <img className="closing-logo" src={full} alt="SAZAH" width="1600" height="383" loading="lazy" />
+          <Logo />
           <h2>{closing.title}</h2>
-          <div className="actions">
-            <Button to={cta.button.to}>{cta.button.label}</Button>
-            <More to={closing.button.to}>{closing.button.label}</More>
-          </div>
+          <Key to={cta.button.to}>{cta.button.label}</Key>
         </div>
       </section>
     </>

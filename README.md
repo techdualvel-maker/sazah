@@ -6,7 +6,7 @@ The public website (React), an admin for SAZAH's team, and a small PHP and MySQL
 | --- | --- | --- |
 | Website | `site/` | The live design: Home, Products, About, Contact and Support pages, with WhatsApp enquiries |
 | Admin | `src/admin/`, opened at `/admin` | Dashboard, leads, lead sources, forms, pages, products and categories, media, Google reviews, SEO, header and footer, settings (contact details, team, backup) |
-| Demo | `demo/`, opened at `/demo` | A proposed redesign around the 2026 gold logo. Its contact form sends nothing |
+| Demo | `demo/`, opened at `/demo` | A proposed redesign for the 2026 gold logo: silk drawn through a jewelled ring, live in 3D |
 | First design | `src/`, opened at `/first-design` | The earlier design of the same website, kept for reference |
 | Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
 
@@ -93,8 +93,7 @@ colours by `tools/render_silk.py`.
 `site/` is the live design. `demo/` is the proposed gold-logo design, at `/demo`. `src/` is the first design,
 kept at `/first-design`, and it also holds the admin.
 
-- All use the same wording, products and support pages, so nothing is kept twice. The demo has its own logo,
-  cut from `brand-source/sazah-logo-2026-gold.png`, and its own concept pictures in `demo/src/img/`. Shared
+- All use the same wording, products and support pages, so nothing is kept twice. Shared
   content lives in `src/content/`.
 - `npm run dev` runs the live design on http://localhost:5173; `npm run dev:demo` runs the
   demo on http://localhost:5175/demo; `npm run dev:first` runs the first design on
@@ -102,6 +101,11 @@ kept at `/first-design`, and it also holds the admin.
 - `npm run build` writes the first design's page to `dist/demo.html`, the demo's to `dist/gold.html` and the
   live one to `dist/index.html`.
   `server/app.php` chooses between them. Search engines are asked to list only the live design.
+- The demo's 3D pieces are built in `demo/src/stage.js` with three.js; the home page's film is directed in
+  `demo/src/Home.jsx`. They are concepts, not SAZAH's stock: a photo uploaded in the admin replaces the picture.
+  Still pictures were captured from `demo/look.html` (open `/look.html?type=Neck+Pieces` in `dev:demo`).
+- The 2026 logo is always shown whole. `demo/src/img/logo.webp` is the supplied artwork without its silk;
+  `logo-artwork.webp` is the supplied file, resized.
 - "Enquire about this piece" opens a form. Sending it opens WhatsApp with the product name and answers typed
   in, and saves a copy under Leads. The number comes from Settings, Contact & social in the admin.
 - The product pictures in `site/public/pieces/` are 3D illustrations, not photographs of SAZAH's stock. A photo
