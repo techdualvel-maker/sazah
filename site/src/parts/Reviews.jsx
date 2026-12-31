@@ -10,6 +10,7 @@ const Stars = ({ count }) => (
 
 /** Reviews copied from Google by SAZAH. The section stays away until there is one to show. */
 export default function Reviews() {
+  const { outOf, reviewCount, readReviews, writeReview } = site.labels
   const { title, rating, count, readUrl, writeUrl, items } = site.reviews
   if (!items.some((r) => r.show)) return null
   return (
@@ -17,9 +18,9 @@ export default function Reviews() {
       <header>
         <h2 id="reviews-title">{title}</h2>
         <div>
-          {(rating || count) && <p>{rating && <><strong>{rating}</strong> out of 5</>}{rating && count && ', '}{count && `from ${count} Google reviews`}</p>}
-          {readUrl && <a href={readUrl} target="_blank" rel="noreferrer">Read all on Google</a>}
-          {writeUrl && <a href={writeUrl} target="_blank" rel="noreferrer">Write a review</a>}
+          {(rating || count) && <p>{rating && <><strong>{rating}</strong> {outOf}</>}{rating && count && ', '}{count && reviewCount.replace('{count}', count)}</p>}
+          {readUrl && <a href={readUrl} target="_blank" rel="noreferrer">{readReviews}</a>}
+          {writeUrl && <a href={writeUrl} target="_blank" rel="noreferrer">{writeReview}</a>}
         </div>
       </header>
       <ul>

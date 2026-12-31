@@ -23,7 +23,7 @@ export default function Categories() {
       {problem && <p className="a-alert" role="alert">{problem}</p>}
       <section className="a-card">
         <header>
-          <div><h2>Categories ({data.length})</h2><p>Categories and their types are the filters on the Products page, in this order.</p></div>
+          <div><h2>Categories ({data.length})</h2><p>This is their order on the Products page and in the 3D film. Products keep the order set under Products.</p></div>
           {open === null && <button type="button" className="button is-small" onClick={() => setOpen('new')}><Plus size={16} aria-hidden="true" />Add category</button>}
         </header>
         {open === 'new' && <Editor onSaved={done} onCancel={() => setOpen(null)} />}

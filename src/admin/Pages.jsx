@@ -2,37 +2,40 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ExternalLink, FilePlus2, FileText, Layers, Pencil, ShoppingBag, Star } from 'lucide-react'
 import RichText from '../components/RichText.jsx'
-import { DRAWINGS, SCENES, drawn } from '../content/drawings.js'
-import { SECTIONS, arranged } from '../content/settings.js'
+import { BACKS, PARTS, placed } from '../content/settings.js'
 import { api } from './api.js'
-import { Card, DeleteButton, Field, Heading, In, Loading, Mover, PhotoIn, SaveBar, TONES, Toggle, moved, useContent, useForm, useLoad, useSections } from './parts.jsx'
+import { pictureOf } from './brand.jsx'
+import { Card, DeleteButton, Field, Group, Heading, In, LinkIn, Loading, Mover, PhotoIn, SITE_PAGES, SaveBar, Select, Toggle, moved, useContent, useForm, useLoad, useSections } from './parts.jsx'
 
 /** The website's own pages. `words` is the saved section holding the page's wording; `more` holds extra wording. */
 const CORE = {
-  home: { name: 'Home', path: '/', words: 'home', layout: 'home', text: 'Every section of the home page, its order and colours.' },
+  home: { name: 'Home', path: '/', words: 'home', layout: 'home', text: 'Every section of the home page, its order and background.' },
   about: { name: 'About', path: '/about', words: 'about', layout: 'about', text: 'Your story, the meaning of the mark and your values.' },
   products: { name: 'Products', path: '/products', words: 'products', more: 'productPage', text: 'The collection page and the wording on each product.' },
   contact: { name: 'Contact', path: '/contact', words: 'contactPage', text: 'The heading and text above the contact form.' },
   support: { name: 'Support', path: '/support', words: 'supportPage', text: 'The help page that lists your support pages.' },
 }
 
-// Part of the design, so not offered for editing. The server keeps them fixed too.
-const FIXED = ['to', 'icon', 'tone', 'slug']
+// Used only by the earlier designs, so not offered for editing.
+const FIXED = ['icon', 'tone', 'slug', 'tones', 'more', 'moving', 'action']
 const LABELS = {
   pageTitle: 'Title in search results', meta: 'Description in search results', title: 'Heading', text: 'Text', lead: 'Opening text', label: 'Small heading above',
-  hero: 'Top of the page', intro: 'Introduction', categories: 'Category panels', highlights: 'Highlights', featured: 'The rail of products', cta: 'Colour names',
-  closing: 'Closing band', story: 'Our beginning', mark: 'The story behind the mark', philosophy: 'Philosophy', values: 'Values', top: 'Top of the page',
-  primary: 'Main button', secondary: 'Second button', button: 'Button', link: 'Link', name: 'Name', tones: 'Colours', image: 'Picture',
-  more: 'Heading above more products', moving: 'Note under a moving illustration', drawn: 'Note under a drawn illustration',
+  hero: 'Top of the page', intro: 'Introduction', categories: 'Category pictures', highlights: 'Highlights', featured: 'Made to complement', cta: 'Closing band: main button',
+  to: 'Goes to', closing: 'Closing band', story: 'Our beginning', mark: 'The story behind the mark', philosophy: 'Philosophy', values: 'Values', top: 'Top of the page',
+  items: 'Item', primary: 'Main button', secondary: 'Second button', button: 'Button', link: 'Link', name: 'Name', tones: 'Colours', image: 'Picture',
+  drawn: 'Note beside a 3D piece',
 }
 const label = (section, key, shape) => {
   if (section === 'productPage' && key === 'button') return 'Enquiry button'
   if (key === 'label' && shape && 'to' in shape) return 'Text'
   return LABELS[key] ?? key
 }
-/** What the website shows while a picture is blank, as the site's pages choose it. */
-const PICTURE_FALLBACK = { 'home.closing.image': DRAWINGS['Neck Pieces'][0], 'about.philosophy.image': DRAWINGS['Malaysian Chiffon'][0] }
-const LONG = ['text', 'meta', 'lead', 'moving', 'drawn']
+/** What a category's picture shows while it is blank. */
+const FIRST = { hijabs: 'Malaysian Chiffon', jewellery: 'Adult Bracelets', accessories: 'Hijab Accessories' }
+/** An empty copy of one item of a list, for "Add". */
+const blankOf = (shape) => Object.fromEntries(Object.keys(shape).map((k) => [k, k === 'to' ? '/products' : k === 'icon' ? shape.icon : '']))
+const PLACES = [...SITE_PAGES, ['/products?category=hijabs', 'Hijabs'], ['/products?category=jewellery', 'Jewellery'], ['/products?category=accessories', 'Accessories'], ['/about#philosophy', 'Our philosophy']]
+const LONG = ['text', 'meta', 'lead', 'drawn']
 
 /* ---------- The overview ---------- */
 
@@ -119,7 +122,7 @@ export function PageEditor() {
 }
 
 function CoreEditor({ id, core }) {
-  const names = [core.words, core.more, core.layout && 'layout'].filter(Boolean)
+  const names = [core.words, core.more, core.layout && 'sections', core.layout && 'blocks'].filter(Boolean)
   const form = useSections(...names)
   const { original } = useContent()
   const content = ['home', 'about', 'products'].includes(core.words)
@@ -135,6 +138,8 @@ function CoreEditor({ id, core }) {
         <div className="a-grid">
           <Words form={form} section={core.words} shape={original[core.words]} />
           {core.more && <Words form={form} section={core.more} shape={original[core.more]} title="On every product page" />}
+          {core.more && <EnquiryButton form={form} />}
+          {core.layout && <Blocks form={form} page={core.layout} />}
           {id === 'contact' && <p className="a-hint">The email, phone, address and social links are in Settings, Contact & social. The form’s questions are under Forms.</p>}
         </div>
         {core.layout && <Layout form={form} page={core.layout} />}
@@ -146,10 +151,19 @@ function CoreEditor({ id, core }) {
   )
 }
 
+/** What the button on every product does. */
+const EnquiryButton = ({ form }) => (
+  <Card title="When the enquiry button is pressed">
+    <Select label="It opens" value={form.get('productPage.action')} onChange={(e) => form.put('productPage.action', e.target.value)}
+      options={[['whatsapp', 'WhatsApp straight away'], ['form', 'A short form, kept under Leads']]}
+      hint="WhatsApp is quickest for the visitor. The form asks the questions set under Forms, saves the answers as a lead, then continues in WhatsApp if that is switched on there." />
+  </Card>
+)
+
 /** One card per part of the page, with a box for every piece of wording in it. */
 function Words({ form, section, shape, title }) {
   const top = Object.entries(shape).filter(([key, v]) => typeof v === 'string' && !FIXED.includes(key))
-  const parts = Object.entries(shape).filter(([, v]) => typeof v === 'object')
+  const parts = Object.entries(shape).filter(([, v]) => typeof v === 'object').map(([k, v]) => [k, k === 'cta' ? { button: v.button } : v])
   return (
     <>
       {top.length > 0 && (
@@ -171,9 +185,10 @@ function Tree({ form, section, shape, path }) {
     const at = `${path}.${key}`
     if (FIXED.includes(key)) return null
     if (key === 'image') {
-      const file = SCENES[String(shape.to ?? '').split('category=')[1]]?.[0] ?? PICTURE_FALLBACK[at]
-      return <PhotoIn key={at} form={form} path={at} label="Picture" fallback={file && drawn(file)} blank="Use the illustration" hint="Blank shows the drawn illustration." />
+      const type = FIRST[String(form.get(`${path}.to`) ?? '').split('category=')[1]]
+      return <PhotoIn key={at} form={form} path={at} label="Picture" fallback={type && pictureOf({ type })} blank={type ? 'Use the 3D picture' : 'No picture'} hint={type ? 'Blank shows the first product of that category in 3D.' : 'Optional.'} />
     }
+    if (key === 'to') return <LinkIn key={at} form={form} path={at} label={LABELS.to} pages={PLACES} />
     if (typeof inner === 'string') {
       const long = inner.length > 70 || LONG.includes(key)
       return (
@@ -183,14 +198,18 @@ function Tree({ form, section, shape, path }) {
       )
     }
     if (Array.isArray(inner)) {
+      const items = form.get(at)
+      const set = (next) => form.put(at, next)
       return (
         <div className="a-items" key={at}>
-          {inner.map((item, i) => (
+          {items.map((item, i) => (
             <div className="a-item" key={i}>
-              <p>{item.name || item.label || `${label(section, key)} ${i + 1}`}</p>
-              <Tree form={form} section={section} shape={item} path={`${at}.${i}`} />
+              <p>{item.name || item.label || `${label(section, key)} ${i + 1}`}<Mover name={item.name || `item ${i + 1}`} index={i} count={items.length} onMove={(from, to) => set(moved(items, from, to))} /></p>
+              <Tree form={form} section={section} shape={inner[i] ?? inner[0]} path={`${at}.${i}`} />
+              {items.length > 1 && <DeleteButton what={item.name || `item ${i + 1}`} label="Remove" onDelete={() => set(items.filter((_, n) => n !== i))} />}
             </div>
           ))}
+          {items.length < 12 && <button type="button" className="a-link" onClick={() => set([...items, blankOf(inner[0])])}>Add another</button>}
         </div>
       )
     }
@@ -206,33 +225,58 @@ function Tree({ form, section, shape, path }) {
 
 /** The page's sections: their order, whether they show, and the brand colour behind them. */
 function Layout({ form, page }) {
-  const list = arranged(form.get(`layout.${page}`), page)
-  const fixed = list.filter((s) => SECTIONS[page][s.id].fixed)
-  const movable = list.filter((s) => !SECTIONS[page][s.id].fixed)
-  const set = (next) => form.put(`layout.${page}`, [...fixed, ...next])
+  const known = PARTS[page]
+  const list = placed(form.get('sections'), page)
+  const fixed = list.filter((s) => known[s.id].fixed)
+  const movable = list.filter((s) => !known[s.id].fixed)
+  const set = (next) => form.put(`sections.${page}`, [...fixed, ...next])
   const change = (id, changes) => set(movable.map((s) => (s.id === id ? { ...s, ...changes } : s)))
   return (
-    <Card title="Sections" text="Their order on the page, whether they show, and the colour behind them." className="is-sticky" flush>
+    <Card title="Sections" text="Their order on the page, whether they show, and the background behind them." className="is-sticky" flush>
       <ul className="a-rows a-layout">
-        {fixed.map((s) => <li key={s.id}><span>{SECTIONS[page][s.id].name}<small>Always first</small></span></li>)}
+        {fixed.map((s) => <li key={s.id}><span>{known[s.id].name}<small>Always first</small></span></li>)}
         {movable.map((s, i) => {
-          const about = SECTIONS[page][s.id]
-          const tone = TONES.find(([t]) => t === s.tone)
+          const about = known[s.id]
           return (
             <li key={s.id} className={s.show ? undefined : 'is-off'}>
-              <span>{about.name}{s.id === 'reviews' && <small><Link className="a-link" to="/admin/reviews">Edit reviews</Link></small>}</span>
-              {!about.ownColours && (
-                <select aria-label={`Colour behind ${about.name}`} value={s.tone} onChange={(e) => change(s.id, { tone: e.target.value })}>
-                  {TONES.map(([t, name]) => <option key={t} value={t}>{name}</option>)}
-                </select>
-              )}
-              {about.ownColours ? <small>Own colours</small> : tone && <i className="a-swatch" style={{ background: tone[2] }} aria-hidden="true" />}
+              <span>{about.name}{s.id === 'reviews' && <small><Link className="a-link" to="/admin/reviews">Edit reviews</Link></small>}{about.own !== undefined && <small>{form.get(`blocks.items.${about.own}.title`) || 'Empty. Fill it in at the foot of this screen'}</small>}</span>
+              <select aria-label={`Background of ${about.name}`} value={s.back} onChange={(e) => change(s.id, { back: e.target.value })}>
+                {BACKS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+              {s.back === 'custom' && <input type="color" aria-label={`Colour behind ${about.name}`} value={s.colour || '#0a3329'} onChange={(e) => change(s.id, { colour: e.target.value })} />}
               <Toggle small label="Show" checked={s.show} onChange={(on) => change(s.id, { show: on })} />
               <Mover name={about.name} index={i} count={movable.length} onMove={(from, to) => set(moved(movable, from, to))} />
             </li>
           )
         })}
       </ul>
+    </Card>
+  )
+}
+
+/** SAZAH's own sections: words, a picture and a button, to place anywhere on the Home and About pages. */
+function Blocks({ form, page }) {
+  const list = placed(form.get('sections'), page)
+  return (
+    <Card title="Your own sections" text="Write one, then switch it on under Sections and move it where you like. The same four are offered on the Home and About pages.">
+      {form.get('blocks.items').map((block, i) => {
+        const at = `blocks.items.${i}`
+        const on = list.find((s) => PARTS[page][s.id].own === i)?.show
+        return (
+          <Group key={i} path={at} form={form} title={<>Section {i + 1}<small>{block.title || 'Empty'}</small></>} note={on ? <span className="a-tags"><em className="a-tag is-live">Shown on this page</em></span> : null}>
+            <div className="a-stack">
+              <In form={form} path={`${at}.title`} label="Heading" maxLength={120} />
+              <In form={form} path={`${at}.text`} label="Text" as="textarea" rows={5} maxLength={1500} />
+              <PhotoIn form={form} path={`${at}.image`} label="Picture" blank="No picture" hint="Optional. It is shown whole." />
+              {block.image && <Select label="Picture on the" value={block.side} onChange={(e) => form.put(`${at}.side`, e.target.value)} options={[['right', 'Right'], ['left', 'Left']]} />}
+              <div className="a-pair">
+                <In form={form} path={`${at}.label`} label="Button" placeholder="See the collection" maxLength={60} />
+                <LinkIn form={form} path={`${at}.to`} label="Button goes to" pages={SITE_PAGES} />
+              </div>
+            </div>
+          </Group>
+        )
+      })}
     </Card>
   )
 }

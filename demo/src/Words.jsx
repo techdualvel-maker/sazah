@@ -2,19 +2,41 @@ import { useEffect, useState } from 'react'
 import { Navigate, NavLink, useLocation, useParams, useSearchParams } from 'react-router'
 import RichText from '../../src/components/RichText.jsx'
 import { site } from '../../src/content/live.js'
-import { arranged, formOf } from '../../src/content/settings.js'
+import { formOf, placed } from '../../src/content/settings.js'
 import { sendMessage, whatsapp } from '../../site/src/contact.js'
 import Questions from '../../site/src/parts/Questions.jsx'
-import Reviews from '../../site/src/parts/Reviews.jsx'
 import Social from '../../site/src/parts/Social.jsx'
 import { pieces } from './pieces.js'
+import { Sections } from './Sections.jsx'
 import { Key } from './Shell.jsx'
 import artwork from './img/logo-artwork.webp'
 
+const parts = {
+  mark: () => {
+    const { mark } = site.about
+    return <div className="mark wrap"><h2>{mark.title}</h2><ul>{mark.items.map((m, i) => <li key={i}><h3>{m.name}</h3><p>{m.text}</p></li>)}</ul></div>
+  },
+  story: () => {
+    const { story } = site.about
+    return <div><h3>{story.label}</h3><h2>{story.title}</h2><p>{story.text}</p></div>
+  },
+  philosophy: () => {
+    const { philosophy } = site.about
+    return <div id="philosophy">{philosophy.image && <img src={philosophy.image} alt={site.alts[philosophy.image] ?? ''} loading="lazy" />}<h3>{philosophy.label}</h3><h2>{philosophy.title}</h2><p>{philosophy.text}</p></div>
+  },
+  values: () => {
+    const { values } = site.about
+    return <><h2>{values.title}</h2><dl>{values.items.map((v, i) => <div key={i}><dt>{v.name}</dt><dd>{v.text}</dd></div>)}</dl></>
+  },
+  closing: () => {
+    const { closing } = site.about
+    return <div className="values-end"><h2>{closing.title}</h2><Key to={closing.button.to}>{closing.button.label}</Key></div>
+  },
+}
+const joins = { story: 'pair wrap', philosophy: 'pair wrap', values: 'values wrap', closing: 'values wrap' }
+
 export function About() {
-  const { about } = site
-  const { story, mark, philosophy, values, closing } = about
-  const shown = Object.fromEntries(arranged(site.layout.about, 'about').map((s) => [s.id, s.show]))
+  const { about, look } = site
   const { hash } = useLocation()
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
   return (
@@ -23,27 +45,16 @@ export function About() {
       <meta name="description" content={about.meta} />
       <section className="open wrap"><h1>{about.title}</h1><p>{about.lead}</p></section>
       {/* The artwork exactly as supplied, on its own silk, never cropped. */}
-      <img className="artwork" src={artwork} alt="The SAZAH logo in gold on silk" width="2200" height="736" />
-      {shown.mark && <section className="mark wrap">
-        <h2>{mark.title}</h2>
-        <ul>{mark.items.map((m) => <li key={m.name}><h3>{m.name}</h3><p>{m.text}</p></li>)}</ul>
-      </section>}
-      {(shown.story || shown.philosophy) && <section className="pair"><div className="wrap">
-        {shown.story && <div><h3>{story.label}</h3><h2>{story.title}</h2><p>{story.text}</p></div>}
-        {shown.philosophy && <div id="philosophy"><h3>{philosophy.label}</h3><h2>{philosophy.title}</h2><p>{philosophy.text}</p></div>}
-      </div></section>}
-      {(shown.values || shown.closing) && <section className="values wrap">
-        {shown.values && <><h2>{values.title}</h2><dl>{values.items.map((v) => <div key={v.name}><dt>{v.name}</dt><dd>{v.text}</dd></div>)}</dl></>}
-        {shown.closing && <div className="values-end"><h2>{closing.title}</h2><Key to={closing.button.to}>{closing.button.label}</Key></div>}
-      </section>}
-      {shown.reviews && <Reviews />}
+      {look.artwork ? <img className="artwork" src={look.artwork} alt={site.alts[look.artwork] ?? ''} />
+        : <img className="artwork" src={artwork} alt="The SAZAH logo in gold on silk" width="2200" height="736" />}
+      <Sections list={placed(site.sections, 'about')} parts={parts} joins={joins} />
     </>
   )
 }
 
 const Topics = () => (
   <nav className="topics" aria-label="Support">
-    <NavLink to="/contact" viewTransition>Contact</NavLink>
+    <NavLink to="/contact" viewTransition>{site.labels.contact}</NavLink>
     {site.support.map((p) => <NavLink key={p.slug} to={`/support/${p.slug}`} viewTransition>{p.title}</NavLink>)}
   </nav>
 )
@@ -55,6 +66,7 @@ export function Contact() {
   const [state, setState] = useState({ status: 'idle' })
   const { email, phone, address, hours, map } = site.contact
   const copy = site.contactPage
+  const say = site.labels
   const questions = formOf(site.forms, 'contact')
   const chat = whatsapp(site.settings.chat.message)
 
@@ -76,11 +88,11 @@ export function Contact() {
       <div className="contact-ways">
         {copy.text && <p>{copy.text}</p>}
         <ul>
-          {chat && <li><span>WhatsApp</span><a href={chat} target="_blank" rel="noreferrer">Start a chat</a></li>}
-          {phone && <li><span>Phone</span><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></li>}
-          {email && <li><span>Email</span><a href={`mailto:${email}`}>{email}</a></li>}
-          {address && <li><span>Address</span>{map ? <a href={map} target="_blank" rel="noreferrer">{address}</a> : <p>{address}</p>}</li>}
-          {hours && <li><span>Open</span><p>{hours}</p></li>}
+          {chat && <li><span>{say.whatsapp}</span><a href={chat} target="_blank" rel="noreferrer">{say.startChat}</a></li>}
+          {phone && <li><span>{say.phone}</span><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></li>}
+          {email && <li><span>{say.email}</span><a href={`mailto:${email}`}>{email}</a></li>}
+          {address && <li><span>{say.address}</span>{map ? <a href={map} target="_blank" rel="noreferrer">{address}</a> : <p>{address}</p>}</li>}
+          {hours && <li><span>{say.open}</span><p>{hours}</p></li>}
         </ul>
         <Social />
       </div>
@@ -88,10 +100,10 @@ export function Contact() {
         <div className="contact-form" role="status"><h2>{questions.doneTitle}</h2><p>{questions.doneText}</p></div>
       ) : site.connected && (
         <form className="contact-form" onSubmit={send}>
-          {piece && <p>About <strong>{piece.name}</strong></p>}
+          {piece && <p>{say.about} <strong>{piece.name}</strong></p>}
           <Questions form={questions} prefix="contact" wrong={state.field} skip={piece ? ['piece'] : []} rows={5} />
           {state.status === 'error' && <p id="contact-error" role="alert">{state.message}</p>}
-          <button className="key" type="submit" disabled={state.status === 'sending'}>{state.status === 'sending' ? 'Sending…' : questions.button || 'Send Message'}</button>
+          <button className="key" type="submit" disabled={state.status === 'sending'}>{state.status === 'sending' ? say.sending : questions.button || say.send}</button>
         </form>
       )}
     </section>
@@ -105,11 +117,11 @@ export function Support() {
   if (slug && !page) return <Navigate to="/support" replace />
   return (
     <section className="open is-help wrap">
-      <title>{page ? `${page.title} | SAZAH` : copy.pageTitle}</title>
+      <title>{page ? `${page.title} | ${site.settings.siteName}` : copy.pageTitle}</title>
       <meta name="description" content={page?.meta || copy.meta} />
       <h1>{page?.title ?? copy.title}</h1>
       <Topics />
-      <div>{page ? <RichText text={page.body} /> : <p>{copy.text}</p>}<Key to="/contact">Contact SAZAH</Key></div>
+      <div>{page ? <RichText text={page.body} /> : <p>{copy.text}</p>}<Key to="/contact">{site.labels.contactUs}</Key></div>
     </section>
   )
 }

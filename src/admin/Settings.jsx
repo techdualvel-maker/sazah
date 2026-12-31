@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Construction, DatabaseBackup, Download, KeyRound, MessageCircle, Phone, Settings as Gear } from 'lucide-react'
-import { logoSrc } from '../content/assets.js'
+import { Link } from 'react-router'
 import { api } from './api.js'
 import { Password, Team } from './Account.jsx'
-import { Card, Heading, In, PhotoIn, SaveBar, Switch, Tabs, download, useSections } from './parts.jsx'
+import { Card, DeleteButton, Heading, In, PhotoIn, SaveBar, Switch, Tabs, download, useSections } from './parts.jsx'
 
 const SOCIAL_HINTS = { Instagram: 'https://instagram.com/yourpage', Facebook: 'https://facebook.com/yourpage', WhatsApp: 'https://wa.me/91XXXXXXXXXX' }
 
@@ -11,7 +11,7 @@ export default function Settings({ user }) {
   const form = useSections('settings', 'contact')
   const [tab, setTab] = useState('general')
   const tabs = [
-    { id: 'general', name: 'General', icon: Gear, at: ['settings.siteName', 'settings.tagline', 'settings.logo', 'settings.favicon'] },
+    { id: 'general', name: 'General', icon: Gear, at: ['settings.siteName', 'settings.tagline', 'settings.favicon'] },
     { id: 'contact', name: 'Contact & social', icon: Phone, at: ['contact.'] },
     { id: 'widgets', name: 'Widgets', icon: MessageCircle, at: ['settings.chat'] },
     { id: 'maintenance', name: 'Maintenance', icon: Construction, at: ['settings.maintenance'] },
@@ -36,10 +36,9 @@ export default function Settings({ user }) {
                   <In form={form} path="settings.tagline" label="Tagline" maxLength={120} />
                 </div>
               </Card>
-              <Card title="Logos" text="Blank uses the official SAZAH files. Upload a PNG with a transparent background for the best result.">
+              <Card title="Browser icon">
                 <div className="a-stack">
-                  <PhotoIn form={form} path="settings.logoHeader" label="Header logo" fallback={logoSrc} uploadsOnly blank="Use the official logo" />
-                  <PhotoIn form={form} path="settings.logoFooter" label="Footer logo" fallback={logoSrc} uploadsOnly blank="Use the official logo" />
+                  <p className="a-hint">The logo is under <Link className="a-link" to="/admin/design">Design</Link>.</p>
                   <PhotoIn form={form} path="settings.favicon" label="Browser tab icon (favicon)" fallback="/favicon.png" uploadsOnly blank="Use the official icon" hint="A square picture, at least 192 × 192 px." />
                 </div>
               </Card>
@@ -61,7 +60,16 @@ export default function Settings({ user }) {
               </Card>
               <Card title="Social media" text="Each icon appears once its address is saved.">
                 <div className="a-stack">
-                  {social.map((s, i) => <In key={s.label} form={form} path={`contact.social.${i}.url`} label={s.label} placeholder={SOCIAL_HINTS[s.label] ?? 'https://'} />)}
+                  {social.map((s, i) => (i < 3
+                    ? <In key={i} form={form} path={`contact.social.${i}.url`} label={s.label} placeholder={SOCIAL_HINTS[s.label] ?? 'https://'} />
+                    : (
+                      <div className="a-detail" key={i}>
+                        <In form={form} path={`contact.social.${i}.label`} label="Name" placeholder="YouTube" maxLength={40} />
+                        <In form={form} path={`contact.social.${i}.url`} label="Address" placeholder="https://" />
+                        <DeleteButton what={s.label || 'this link'} label="Remove" onDelete={() => form.put('contact.social', social.filter((_, n) => n !== i))} />
+                      </div>
+                    )))}
+                  {social.length < 10 && <button type="button" className="a-link" onClick={() => form.put('contact.social', [...social, { label: '', url: '' }])}>Add another</button>}
                 </div>
               </Card>
             </div>

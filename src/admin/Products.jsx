@@ -5,9 +5,10 @@ import { api, uploadPhoto } from './api.js'
 import { pictureOf } from './brand.jsx'
 import Categories from './Categories.jsx'
 import { PhotoPicker } from './Media.jsx'
-import { Card, DeleteButton, Field, Heading, Loading, Mover, SaveBar, Select, Tabs, Toggle, moved, useForm, useLoad } from './parts.jsx'
+import { FABRICS, MODELS, OPENS_IN, kindOf } from '../content/kinds.js'
+import { Card, ColourField, DeleteButton, Field, Heading, Loading, Mover, SaveBar, Select, Tabs, Toggle, moved, useContent, useForm, useLoad } from './parts.jsx'
 
-const TONES = [['ivory', 'Warm Ivory'], ['gold', 'Champagne Gold'], ['midnight', 'Midnight Blue'], ['rose', 'Muted Rose'], ['burgundy', 'Soft Burgundy Red'], ['charcoal', 'Soft Charcoal']]
+const NO_LOOK = { model: '', fabric: '', start: '', colours: [], wall: '', view: 'photo' }
 
 /** Products and categories together; both screens need the two. */
 function useCatalogue() {
@@ -64,7 +65,7 @@ function Catalogue() {
         <li className="a-tile is-first"><span>Products</span><strong>{products.length}</strong><small>{live} published</small></li>
         <li className="a-tile"><span>Drafts</span><strong>{products.length - live}</strong><small>Not on the website yet</small></li>
         <li className="a-tile"><span>Need a photo</span><strong>{products.filter((p) => !p.image).length}</strong><small>Showing an illustration</small></li>
-        <li className="a-tile"><span>On the home page</span><strong>{products.filter((p) => p.featured && p.published).length}</strong><small>The first three are shown</small></li>
+        <li className="a-tile"><span>On the home page</span><strong>{products.filter((p) => p.featured && p.published).length}</strong><small>In the 3D film, in this order</small></li>
       </ul>
       <Field label="Find a product" type="search" placeholder="Name or type" value={search} onChange={(e) => setSearch(e.target.value)} />
       {problem && <p className="a-alert" role="alert">{problem}</p>}
@@ -108,11 +109,46 @@ export function ProductEditor() {
   return <Editor key={id} product={product} categories={categories} />
 }
 
+/** How the product looks in 3D, the colours it is offered in and the wall behind it. */
+function Look({ value, look, onChange }) {
+  const lists = useContent().read('colours')
+  const auto = kindOf({ ...value, look: null })
+  const { model, fabric } = kindOf({ ...value, look })
+  const silk = model === 'silk'
+  const all = lists[silk ? 'cloths' : 'metals']
+  const offered = look.colours.length ? all.filter((c) => look.colours.includes(c.id)) : all
+  const nameOf = (list, id) => list.find(([key]) => key === id)?.[1]
+  const usual = silk ? offered.find((c) => c.id === OPENS_IN[fabric]) ?? offered[0] : offered[0]
+  const tick = (id, on) => {
+    const next = all.map((c) => c.id).filter((c) => (c === id ? on : !look.colours.length || look.colours.includes(c)))
+    if (!next.length) return // at least one stays
+    onChange({ colours: next.length === all.length ? [] : next, ...(!next.includes(look.start) && { start: '' }) })
+  }
+  return (
+    <Card title="3D look and colours">
+      <div className="a-stack">
+        <Select label="3D piece" value={look.model} onChange={(e) => onChange({ model: e.target.value, start: '', colours: [] })} options={[['', `Automatic: ${nameOf(MODELS, auto.model)}`], ...MODELS]} />
+        {silk && <Select label="Fabric" value={look.fabric} onChange={(e) => onChange({ fabric: e.target.value })} options={[['', `Automatic: ${nameOf(FABRICS, auto.fabric)}`], ...FABRICS]} />}
+        <fieldset className="a-fieldset a-ticks">
+          <legend>{silk ? 'Colours it comes in' : 'Finishes it comes in'}</legend>
+          {all.map((c) => (
+            <label key={c.id}><input type="checkbox" checked={offered.includes(c)} onChange={(e) => tick(c.id, e.target.checked)} /><i className="a-dot" style={{ background: c.color }} aria-hidden="true" />{c.name}</label>
+          ))}
+          <p className="a-hint">Add or change colours under <Link className="a-link" to="/admin/design">Design</Link>, Product colours.</p>
+        </fieldset>
+        <Select label="Opens in" value={offered.some((c) => c.id === look.start) ? look.start : ''} onChange={(e) => onChange({ start: e.target.value })} options={[['', `Automatic: ${usual?.name}`], ...offered.map((c) => [c.id, c.name])]} />
+        <ColourField label="Wall behind it" value={look.wall} onChange={(wall) => onChange({ wall })} blank="Choose for me" hint={silk ? 'Automatic follows the colour in view.' : undefined} />
+        {value.image && <Select label="On its own page show" value={look.view} onChange={(e) => onChange({ view: e.target.value })} options={[['photo', 'The photo'], ['3d', 'The 3D piece']]} />}
+      </div>
+    </Card>
+  )
+}
+
 function Editor({ product, categories }) {
   const navigate = useNavigate()
   const form = useForm(() => product ?? {
     name: '', categoryId: categories[0].id, type: categories[0].types[0], summary: '', description: '', details: [],
-    image: '', imageAlt: '', tone: 'rose', featured: false, published: false,
+    image: '', imageAlt: '', look: null, featured: true, published: false,
   })
   const [photo, setPhoto] = useState({ busy: false })
   const [picking, setPicking] = useState(false)
@@ -183,7 +219,7 @@ function Editor({ product, categories }) {
         <div className="a-grid">
           <Card title="Photo">
             <div className="a-photo">
-              <img src={pictureOf(v)} alt={v.image ? 'The current product photo' : ''} width="320" height="400" />
+              <img src={pictureOf({ ...v, category: category.slug })} alt={v.image ? 'The current product photo' : ''} width="320" height="400" />
               <div className="a-actions">
                 <label className="button is-outline is-small a-file"><Upload size={16} aria-hidden="true" />
                   {photo.busy ? 'Uploading…' : v.image ? 'Replace' : 'Upload'}
@@ -195,13 +231,13 @@ function Editor({ product, categories }) {
               {photo.error && <p className="a-alert" role="alert">{photo.error}</p>}
               <p className="a-hint">Portrait photos fit best (4 wide by 5 tall). Without one, the product shows the website’s 3D illustration.</p>
               {v.image && <Field label="Photo description" maxLength={200} hint="What the photo shows, for people who cannot see it and for Google." {...bind('imageAlt')} />}
-              <Select label="Background colour" value={v.tone} options={TONES} onChange={(e) => set({ tone: e.target.value })} />
             </div>
           </Card>
+          <Look value={{ ...v, category: category.slug }} look={{ ...NO_LOOK, ...v.look }} onChange={(changes) => set((now) => ({ look: { ...NO_LOOK, ...now.look, ...changes } }))} />
           <Card title="Visibility">
             <div className="a-stack">
               <Toggle label="Published" hint="Visitors can see it." checked={v.published} onChange={(on) => set({ published: on })} />
-              <Toggle label="On the home page" hint="The first three published ones are shown." checked={v.featured} onChange={(on) => set({ featured: on })} />
+              <Toggle label="On the home page" hint="In the 3D film. Its place follows the order under Products." checked={v.featured} onChange={(on) => set({ featured: on })} />
             </div>
           </Card>
         </div>

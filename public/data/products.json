@@ -1,42 +1,39 @@
 [
   {
-    "slug": "adult-bracelets",
-    "name": "Adult Bracelets",
-    "category": "jewellery",
-    "type": "Adult Bracelets",
-    "summary": "Subtle statement pieces for everyday elegance.",
+    "slug": "malaysian-chiffon-hijabs",
+    "name": "Malaysian Chiffon Hijabs",
+    "category": "hijabs",
+    "type": "Malaysian Chiffon",
+    "summary": "Soft drapes with an elegant finish.",
     "description": "",
-    "details": [],
-    "image": "",
-    "imageAlt": "",
-    "tone": "gold",
-    "featured": true
-  },
-  {
-    "slug": "kids-bracelets",
-    "name": "Kids Bracelets",
-    "category": "jewellery",
-    "type": "Kids Bracelets",
-    "summary": "Charming little accents for younger styles.",
-    "description": "",
-    "details": [],
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Malaysian Chiffon"
+      }
+    ],
     "image": "",
     "imageAlt": "",
     "tone": "rose",
-    "featured": false
+    "featured": true
   },
   {
-    "slug": "neck-pieces",
-    "name": "Neck Pieces",
-    "category": "jewellery",
-    "type": "Neck Pieces",
-    "summary": "Delicate details that bring a look together.",
+    "slug": "malaysian-satin-hijabs",
+    "name": "Malaysian Satin Hijabs",
+    "category": "hijabs",
+    "type": "Malaysian Satin",
+    "summary": "Smooth drapes with a soft, luminous finish.",
     "description": "",
-    "details": [],
+    "details": [
+      {
+        "label": "Fabric",
+        "value": "Malaysian Satin"
+      }
+    ],
     "image": "",
     "imageAlt": "",
     "tone": "midnight",
-    "featured": false
+    "featured": true
   },
   {
     "slug": "chiffon-hijabs",
@@ -72,7 +69,7 @@
     "image": "",
     "imageAlt": "",
     "tone": "burgundy",
-    "featured": false
+    "featured": true
   },
   {
     "slug": "malaysian-cotton-hijabs",
@@ -90,25 +87,46 @@
     "image": "",
     "imageAlt": "",
     "tone": "charcoal",
-    "featured": false
+    "featured": true
   },
   {
-    "slug": "malaysian-chiffon-hijabs",
-    "name": "Malaysian Chiffon Hijabs",
-    "category": "hijabs",
-    "type": "Malaysian Chiffon",
-    "summary": "Soft drapes with an elegant finish.",
+    "slug": "adult-bracelets",
+    "name": "Adult Bracelets",
+    "category": "jewellery",
+    "type": "Adult Bracelets",
+    "summary": "Subtle statement pieces for everyday elegance.",
     "description": "",
-    "details": [
-      {
-        "label": "Fabric",
-        "value": "Malaysian Chiffon"
-      }
-    ],
+    "details": [],
+    "image": "",
+    "imageAlt": "",
+    "tone": "gold",
+    "featured": true
+  },
+  {
+    "slug": "kids-bracelets",
+    "name": "Kids Bracelets",
+    "category": "jewellery",
+    "type": "Kids Bracelets",
+    "summary": "Charming little accents for younger styles.",
+    "description": "",
+    "details": [],
     "image": "",
     "imageAlt": "",
     "tone": "rose",
-    "featured": false
+    "featured": true
+  },
+  {
+    "slug": "neck-pieces",
+    "name": "Neck Pieces",
+    "category": "jewellery",
+    "type": "Neck Pieces",
+    "summary": "Delicate details that bring a look together.",
+    "description": "",
+    "details": [],
+    "image": "",
+    "imageAlt": "",
+    "tone": "midnight",
+    "featured": true
   },
   {
     "slug": "hijab-accessories",
@@ -134,6 +152,6 @@
     "image": "",
     "imageAlt": "",
     "tone": "gold",
-    "featured": false
+    "featured": true
   }
 ]

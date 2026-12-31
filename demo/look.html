@@ -2,7 +2,7 @@
 <script type="module">
 // For making the still pictures: /look.html?type=Neck+Pieces&s=1
 import { openStage } from '/src/stage.js'
-import { modelOf, roomOf, STAND } from '/src/models.js'
-const q=new URLSearchParams(location.search), t=q.get('type')??'Chiffon', m=modelOf(t)
-openStage(document.getElementById('c'),{models:[m],poses:()=>({room:roomOf(t),[m]:{x:0,y:+(q.get('y')??STAND[m].y),s:+(q.get('s')??STAND[m].s),turn:+(q.get('t')??0),above:q.get('a')??t,below:t,ring:+(q.get('r')??.35)}})})
+import { lookOf, STAND } from '/src/models.js'
+const q=new URLSearchParams(location.search), l=lookOf({type:q.get('type')??'Chiffon'}), m=l.model
+openStage(document.getElementById('c'),{models:[m],poses:()=>({room:l.room(),[m]:{x:0,y:+(q.get('y')??STAND[m].y),s:+(q.get('s')??STAND[m].s),turn:+(q.get('t')??0),above:l.fabric,below:l.fabric,aboveColor:l.start.color,belowColor:l.start.color,ring:+(q.get('r')??.35)}})})
 </script>

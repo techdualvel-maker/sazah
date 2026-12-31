@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { site } from '../../src/content/live.js'
 
 /** Loads the 3D stage after the words are on screen. `picture` stands in where 3D is not available. */
 export default function Stage({ models, poses, onReady, picture, rootSelector }) {
@@ -14,7 +15,7 @@ export default function Stage({ models, poses, onReady, picture, rootSelector })
     import('./stage.js').then(({ openStage }) => {
       if (gone) return
       const el = canvas.current
-      stage = openStage(el, { models: names.split(','), poses: (...a) => latest.current.poses(...a), root: (rootSelector && el.closest(rootSelector)) || el.parentElement })
+      stage = openStage(el, { look: site.look, models: names.split(','), poses: (...a) => latest.current.poses(...a), root: (rootSelector && el.closest(rootSelector)) || el.parentElement })
       if (!stage) return setFailed(true)
       el.classList.add('is-on')
       latest.current.onReady?.(stage)

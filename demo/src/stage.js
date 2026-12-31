@@ -4,19 +4,22 @@ import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { METALS, wornBy } from './colours.js'
+import { settings } from '../../src/content/settings.js'
 
 const TAU = Math.PI * 2
 
 // How each cloth behaves. pleat: depth of the folds, crinkle: crushed texture, weave: visible threads,
 // glow: light passing through, rough: how softly it takes the light.
 const FABRICS = {
-  'Chiffon': { pleat: 0.95, crinkle: 0, weave: 0.45, glow: 0.2, rough: 0.78 },
-  'Crushed': { pleat: 0.85, crinkle: 1, weave: 0.2, glow: 0.04, rough: 0.76 },
-  'Malaysian Cotton': { pleat: 0.7, crinkle: 0, weave: 1, glow: 0.04, rough: 0.96 },
-  'Malaysian Satin': { pleat: 1.15, crinkle: 0, weave: 0, glow: 0.04, rough: 0.5 },
-  'Malaysian Chiffon': { pleat: 1.1, crinkle: 0, weave: 0.35, glow: 0.12, rough: 0.7 },
+  'chiffon': { pleat: 0.95, crinkle: 0, weave: 0.45, glow: 0.2, rough: 0.78 },
+  'crushed': { pleat: 0.85, crinkle: 1, weave: 0.2, glow: 0.04, rough: 0.76 },
+  'malaysian-cotton': { pleat: 0.7, crinkle: 0, weave: 1, glow: 0.04, rough: 0.96 },
+  'malaysian-satin': { pleat: 1.15, crinkle: 0, weave: 0, glow: 0.04, rough: 0.5 },
+  'malaysian-chiffon': { pleat: 1.1, crinkle: 0, weave: 0.35, glow: 0.12, rough: 0.7 },
 }
+// Ring colour, stones, shine and light, from the admin. Set when a stage opens, read as its models are built.
+let look = settings.look
+const shine = (value) => value * (0.35 + 0.65 * (look.shine / 100))
 /* ---------- Materials ---------- */
 /** Keeps a single glint from flaring across the picture. */
 function calm(material, most) {
@@ -27,11 +30,11 @@ function calm(material, most) {
   return material
 }
 const gold = (rough = 0.16) => {
-  const m = calm(new THREE.MeshStandardMaterial({ color: METALS[0].color, metalness: 1, roughness: rough + 0.16, envMapIntensity: 0.95 }), 1.6)
+  const m = calm(new THREE.MeshStandardMaterial({ color: look.ring, metalness: 1, roughness: Math.max(0.08, rough + 0.16 - (look.shine - 100) * 0.0012), envMapIntensity: shine(0.95) }), 1.6)
   m.userData.metal = true // takes the chosen finish
   return m
 }
-const gem = () => calm(new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.14, flatShading: true, envMapIntensity: 0.95, emissive: '#93a0ae', emissiveIntensity: 0.42 }), 1.8)
+const gem = () => calm(new THREE.MeshStandardMaterial({ color: look.stones, metalness: 1, roughness: 0.14, flatShading: true, envMapIntensity: shine(0.95), emissive: '#93a0ae', emissiveIntensity: 0.42 }), 1.8)
 const emerald = () => new THREE.MeshPhysicalMaterial({ color: '#0a7f58', metalness: 0.45, roughness: 0.16, clearcoat: 0.5, clearcoatRoughness: 0.15, flatShading: true, envMapIntensity: 1.1, emissive: '#04543a', emissiveIntensity: 0.55 })
 const pearl = (color = '#e6d3c5') => new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.4, sheen: 0.6, sheenColor: new THREE.Color('#ffd9d9'), iridescence: 0.35, iridescenceIOR: 1.5, envMapIntensity: 0.42 })
 
@@ -381,18 +384,19 @@ const backdrop = () => {
 /* ---------- The stage ---------- */
 /**
  * poses(progress, narrow) returns { room, name: { x, y, s, turn } } for every model on stage. Silk also takes
- * the cloth `above` and `below` the ring (with aboveColor and belowColor if chosen), a colour being replaced (fromColor, with `dye` for how far the new one has spread), where the `ring` rests, and how `free` the pointer is to move it.
+ * the cloth `above` and `below` the ring (with aboveColor and belowColor), a colour being replaced (fromColor, with `dye` for how far the new one has spread), where the `ring` rests, and how `free` the pointer is to move it.
  * Returns null when WebGL is missing, so the page can show a still picture instead.
  */
-export function openStage(canvas, { models, poses, root = canvas.parentElement }) {
+export function openStage(canvas, { models, poses, root = canvas.parentElement, look: chosen = settings.look, shot = 0 }) {
+  look = chosen
   let renderer
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   } catch { return null }
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = Boolean(shot) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const small = Math.min(window.innerWidth, window.innerHeight) < 700
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.92
+  renderer.toneMappingExposure = 0.92 * (look.light / 100)
 
   const scene = new THREE.Scene()
   scene.environment = studio(renderer)
@@ -423,12 +427,14 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(new OutputPass())
 
+  const turning = !still && look.turning
+
   let width = 1
   let height = 1
   let ratio = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.6)
   const size = () => {
-    width = canvas.clientWidth || 1
-    height = canvas.clientHeight || 1
+    width = shot || canvas.clientWidth || 1
+    height = shot || canvas.clientHeight || 1
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     composer.setPixelRatio(ratio)
@@ -464,7 +470,7 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
     at.y = ease(at.y, pointer.y, 5, dt)
     at.progress = still ? progress : ease(at.progress, progress, 6, dt)
     at.spin *= Math.exp(-2.2 * dt)
-    at.turn += at.spin * dt + (still ? 0 : 0.12 * dt)
+    at.turn += at.spin * dt + (turning ? 0.12 * dt : 0)
 
     if (!grab) at.swing = ease(at.swing + at.spin * dt, Math.round(at.swing / TAU) * TAU, 0.9, dt)
 
@@ -477,23 +483,23 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
       g.position.set(p.x, p.y, p.z ?? 0)
       g.scale.setScalar(p.s)
       // Pieces with a face sway towards the visitor and swing back after being turned.
-      g.rotation.y = (p.turn ?? 0) + at.x * 0.25 + (FACED.has(name) ? at.swing + (still ? 0 : Math.sin(now / 2300) * 0.42) : at.turn)
+      g.rotation.y = (p.turn ?? 0) + at.x * 0.25 + (FACED.has(name) ? at.swing + (turning ? Math.sin(now / 2300) * 0.42 : 0) : at.turn)
       g.rotation.x = p.tilt ?? 0
       if (p.metal) for (const m of metals[name]) m.color.lerp(want.set(p.metal), still ? 1 : 1 - Math.exp(-5 * dt))
       if (name !== 'silk') continue
       const { uniforms: u, ring } = g.userData
       const { above, below } = p
-      u.uAbove.value.set(p.aboveColor ?? wornBy(above).color)
-      u.uBelow.value.set(p.belowColor ?? wornBy(below).color)
+      u.uAbove.value.set(p.aboveColor)
+      u.uBelow.value.set(p.belowColor)
       // A newly chosen colour spreads out of the ring; `dye` is how far it has come.
       u.uFrom.value.set(p.fromColor ?? '#ffffff')
       u.uDye.value = p.dye ?? 99
       for (const [v, name_] of [[u.uFeelA.value, above], [u.uFeelB.value, below]]) {
-        const f = FABRICS[name_] ?? FABRICS.Chiffon
+        const f = FABRICS[name_] ?? FABRICS.chiffon
         v.set(f.crinkle, f.weave, f.glow, f.rough)
       }
       const mix = THREE.MathUtils.clamp(0.5 - (p.ring ?? 0) / 4, 0, 1)
-      u.uPleat.value = THREE.MathUtils.lerp((FABRICS[below] ?? FABRICS.Chiffon).pleat, (FABRICS[above] ?? FABRICS.Chiffon).pleat, mix)
+      u.uPleat.value = THREE.MathUtils.lerp((FABRICS[below] ?? FABRICS.chiffon).pleat, (FABRICS[above] ?? FABRICS.chiffon).pleat, mix)
       // At rest the ring runs to the height of the pointer. While scrolling, the page moves it.
       const free = p.free ?? 1
       const sway = still ? 0 : Math.sin(now / 2400) * 0.1
@@ -517,6 +523,20 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
     frame = visible && !still ? requestAnimationFrame(draw) : 0
   }
   function wake() { if (visible && !frame) { before = 0; frame = requestAnimationFrame(draw) } }
+
+  const dispose = () => {
+    scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.() })
+    scene.environment.dispose()
+    composer.dispose()
+    target.dispose()
+    renderer.dispose()
+  }
+  if (shot) { // one picture, nothing to follow
+    ratio = 1
+    size()
+    draw(performance.now())
+    return { close() { dispose(); renderer.forceContextLoss() } }
+  }
 
   const down = (e) => { grab = { x: e.clientX, id: e.pointerId } }
   const up = () => { grab = null }
@@ -559,11 +579,17 @@ export function openStage(canvas, { models, poses, root = canvas.parentElement }
       window.removeEventListener('pointercancel', up)
       window.removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', gone)
-      scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.() })
-      scene.environment.dispose()
-      composer.dispose()
-      target.dispose()
-      renderer.dispose()
+      dispose()
     },
   }
+}
+
+/** A square picture of one model, as an address for an <img>. Null where 3D is not available. */
+export async function portrait(model, spec, chosen) {
+  const canvas = document.createElement('canvas')
+  const stage = openStage(canvas, { models: [model], poses: () => spec, root: canvas, look: chosen, shot: 900 })
+  if (!stage) return null
+  const file = await new Promise((done) => { canvas.toBlob(done, 'image/webp', 0.9) })
+  stage.close()
+  return file && URL.createObjectURL(file)
 }

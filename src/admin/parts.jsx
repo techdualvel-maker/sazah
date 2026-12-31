@@ -213,8 +213,33 @@ export const LinkIn = ({ form, path, ...rest }) => (
 /** The website's fixed pages, for link suggestions. */
 export const SITE_PAGES = [['/', 'Home'], ['/products', 'Products'], ['/about', 'About'], ['/contact', 'Contact'], ['/support', 'Support']]
 
-/** The six brand colours a section can sit on. */
-export const TONES = [['ivory', 'Warm Ivory', '#F4EBDD'], ['rose', 'Muted Rose', '#D5AFB2'], ['gold', 'Champagne Gold', '#C6A66B'], ['burgundy', 'Soft Burgundy Red', '#A65D60'], ['midnight', 'Midnight Blue', '#29394D'], ['charcoal', 'Soft Charcoal', '#292625']]
+
+/**
+ * A colour tied to one saved value. `blank` names the button that leaves it to the website;
+ * `original` offers the starting colour again.
+ */
+export function ColourField({ label, hint, value, onChange, blank, original }) {
+  const id = useId()
+  return (
+    <div className="a-field a-colour">
+      <label htmlFor={id}>{label}</label>
+      <div>
+        <input id={id} type="color" value={value || '#3a3a3a'} className={value ? undefined : 'is-blank'} onChange={(e) => onChange(e.target.value)} aria-describedby={hint ? `${id}-hint` : undefined} />
+        <span>{value || 'Automatic'}</span>
+        {blank && value && <button type="button" className="a-link is-quiet" onClick={() => onChange('')}>{blank}</button>}
+        {original && value !== original && <button type="button" className="a-link is-quiet" onClick={() => onChange(original)} aria-label={`Put back the original: ${label}`}>Put back</button>}
+      </div>
+      {hint && <p className="a-hint" id={`${id}-hint`}>{hint}</p>}
+    </div>
+  )
+}
+export const ColourIn = ({ form, path, onChange, ...rest }) => <ColourField value={form.get(path) ?? ''} onChange={onChange ?? ((value) => form.put(path, value))} {...rest} />
+
+/** A slider in per cent, where 100 is the original. */
+export function RangeIn({ form, path, label, ...rest }) {
+  const value = form.get(path)
+  return <Field label={<>{label} <b>{value}%</b></>} type="range" step={5} className="a-range" value={value} onChange={(e) => form.put(path, Number(e.target.value))} {...rest} />
+}
 
 /** How many places on the website show the picture at `path`: products and saved settings. */
 export function usesOf(path, saved, products) {

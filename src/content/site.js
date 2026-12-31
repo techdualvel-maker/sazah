@@ -134,8 +134,8 @@ export const products = {
   text: 'Explore our collections of jewellery, hijabs and accessories, thoughtfully presented for everyday modest styling.',
   // Order here is the order on the page. Each `types` entry matches `type` in products.json.
   categories: [
+    { slug: 'hijabs', name: 'Hijabs', types: ['Malaysian Chiffon', 'Malaysian Satin', 'Chiffon', 'Crushed', 'Malaysian Cotton'], text: 'Discover different fabrics, textures and expressions of modest style.' },
     { slug: 'jewellery', name: 'Jewellery', types: ['Adult Bracelets', 'Kids Bracelets', 'Neck Pieces'], text: 'Elegant little expressions that add character to your style.' },
-    { slug: 'hijabs', name: 'Hijabs', types: ['Chiffon', 'Crushed', 'Malaysian Cotton', 'Malaysian Chiffon'], text: 'Discover different fabrics, textures and expressions of modest style.' },
     { slug: 'accessories', name: 'Accessories', types: ['Hijab Accessories', 'Everyday Accessories'], text: 'Thoughtful additions for a beautifully finished look.' },
   ],
 }

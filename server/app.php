@@ -65,6 +65,7 @@ foreach ($seo['redirects'] as $redirect) {
 }
 $pages = $site['pages'] ?? array_filter(seed()['pages'], fn ($p) => $p['published']); // the site shows its built-in pages then
 $support = array_column($pages, null, 'slug');
+$name = ' | ' . $words['settings']['siteName'];
 $routes = [
     '/' => [$words['home']['pageTitle'], $words['home']['meta']],
     '/about' => [$words['about']['pageTitle'], $words['about']['meta']],
@@ -73,13 +74,10 @@ $routes = [
     '/support' => [$words['supportPage']['pageTitle'], $words['supportPage']['meta']],
 ];
 foreach ($site['products'] ?? seed()['items'] as $product) {
-    $routes['/products/' . $product['slug']] = [$product['name'] . ' | SAZAH', $product['summary']];
-}
-if (!in_array('Malaysian Satin', array_column($site['products'] ?? [], 'type'), true)) { // shown until it is added in the admin: see demo/src/pieces.js
-    $routes += ['/products/malaysian-satin-hijabs' => ['Malaysian Satin Hijabs | SAZAH', 'Smooth drapes with a soft, luminous finish.']];
+    $routes['/products/' . $product['slug']] = [$product['name'] . $name, $product['summary']];
 }
 foreach ($support as $slug => $page) {
-    $routes["/support/$slug"] = [$page['title'] . ' | SAZAH', $page['meta']];
+    $routes["/support/$slug"] = [$page['title'] . $name, $page['meta']];
 }
 
 if ($path === '/robots.txt') {

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { site } from '../../src/content/live.js'
-import { arranged } from '../../src/content/settings.js'
-import Reviews from '../../site/src/parts/Reviews.jsx'
-import { modelOf, roomOf, STAND } from './models.js'
-import { categoryOf, pictureOf, pieces } from './pieces.js'
+import { placed } from '../../src/content/settings.js'
+import { lookOf, STAND } from './models.js'
+import { categoryOf, inFilm, pictureOf, pieces, usePicture } from './pieces.js'
+import { Sections } from './Sections.jsx'
 import { Go, Key, Logo } from './Shell.jsx'
 import Stage from './Stage.jsx'
 
@@ -22,23 +22,24 @@ function direct(list, t, narrow) {
   const now = Math.min(last, Math.floor(t))
   const move = clamp((t - now - 0.22) / 0.56) // each scene holds still before and after it changes
   const scene = (i) => list[Math.max(0, Math.min(last, i) - 1)]
-  const cloth = (i) => (i <= last && modelOf(scene(i).type) === 'silk' ? scene(i).type : null)
-  const size = narrow ? 0.63 : 1
-  const out = { room: roomOf(scene(move > 0.5 ? now + 1 : now).type) }
+  const cloth = (i) => (i <= last && scene(i).silk ? scene(i) : null)
+  const size = (narrow ? 0.63 : 1) * (site.look.size / 100)
+  const out = { room: scene(move > 0.5 ? now + 1 : now).room() }
+  const wear = (above, below) => ({ above: above.fabric, below: below.fabric, aboveColor: above.start.color, belowColor: below.start.color })
 
   const here = cloth(now)
   if (here) {
     const next = cloth(now + 1)
     const pose = { x: 0, y: narrow ? 0.5 : 0, s: size, free: 1 - soft(move * 5) * (1 - soft(move * 5 - 4)), turn: t * 0.9 }
-    if (!next) Object.assign(pose, { above: here, below: here, ring: REST, y: pose.y + soft(move * 1.4) * 9.5 })
-    else if (move < 0.5) Object.assign(pose, { above: next, below: here, ring: REST - soft(move * 2) * (REST + OUT) })
-    else Object.assign(pose, { above: cloth(now + 2) ?? next, below: next, ring: OUT - soft(move * 2 - 1) * (OUT - REST) })
+    if (!next) Object.assign(pose, { ...wear(here, here), ring: REST, y: pose.y + soft(move * 1.4) * 9.5 })
+    else if (move < 0.5) Object.assign(pose, { ...wear(next, here), ring: REST - soft(move * 2) * (REST + OUT) })
+    else Object.assign(pose, { ...wear(cloth(now + 2) ?? next, next), ring: OUT - soft(move * 2 - 1) * (OUT - REST) })
     out.silk = pose
   }
   const show = (i, y, turn) => {
-    const name = modelOf(scene(i).type)
-    if (name === 'silk' || i < 1 || i > last) return
-    out[name] = { x: 0, y: (STAND[name].y + (narrow ? 1.35 : 0)) * size + y, s: STAND[name].s * size, turn }
+    const { model: name, silk, start } = scene(i)
+    if (silk || i < 1 || i > last) return
+    out[name] = { x: 0, y: (STAND[name].y + (narrow ? 1.35 : 0)) * size + y, s: STAND[name].s * size, turn, metal: start.color }
   }
   if (move < 1) show(now, soft(move * 1.15) * 5.6, move * 2.6)
   if (now < last && move > 0) show(now + 1, -(1 - soft((move - 0.12) / 0.88)) * 5.6, (move - 1) * 2.6)
@@ -47,8 +48,9 @@ function direct(list, t, narrow) {
 
 function Film() {
   const { title, text, primary, secondary } = site.home.hero
-  const list = useMemo(pieces, [])
-  const models = useMemo(() => [...new Set(list.map((p) => modelOf(p.type)))], [list])
+  const list = useMemo(inFilm, [])
+  const looks = useMemo(() => list.map(lookOf), [list])
+  const models = useMemo(() => [...new Set(looks.map((l) => l.model))], [looks])
   const root = useRef(null)
   const stage = useRef(null)
   const [at, setAt] = useState(0)
@@ -73,7 +75,7 @@ function Film() {
   return (
     <section className="film" ref={root} aria-label="The collection">
       <div className="film-stage">
-        <Stage models={models} rootSelector=".film" picture={pictureOf(list[0])} poses={(t, narrow) => direct(list, t, narrow)}
+        <Stage models={models} rootSelector=".film" picture={pictureOf(list[0])} poses={(t, narrow) => direct(looks, t, narrow)}
           onReady={(s) => { stage.current = s; if (s) measure() }} />
         <nav className="film-index" aria-label="Pieces" data-open={at > 0}>
           {list.map((p, i) => (
@@ -95,7 +97,7 @@ function Film() {
             <p className="scene-kind">{categoryOf(p)?.name}</p>
             <h2>{p.name}</h2>
             <p>{p.summary}</p>
-            <Go to={`/products/${p.slug}`}>Take a closer look</Go>
+            <Go to={`/products/${p.slug}`}>{site.labels.closer}</Go>
           </article>
         ))}
       </div>
@@ -103,56 +105,67 @@ function Film() {
   )
 }
 
-export default function Home() {
-  const { home } = site
-  const shown = Object.fromEntries(arranged(site.layout.home, 'home').map((s) => [s.id, s.show])) // hidden or shown in the admin under Pages
-  const { intro, categories, featured, highlights, closing, cta } = home
+function Room({ to, name, text, link, image }) {
+  const slug = to.split('category=')[1]
+  const piece = pieces().find((p) => p.category === slug)
+  const [ref, src] = usePicture(image ? undefined : piece)
   return (
-    <>
-      <title>{home.pageTitle}</title>
-      <meta name="description" content={home.meta} />
-      <Film />
-      {shown.intro && <section className="belief">
-        <div className="wrap">
-          <h2>{intro.title}</h2>
-          <div><p>{intro.text}</p><Go to={intro.link.to}>{intro.link.label}</Go></div>
-        </div>
-      </section>}
-      {shown.categories && <section className="rooms" aria-labelledby="rooms-title">
-        <div className="wrap"><h2 id="rooms-title">{categories.title}</h2></div>
-        <ul>
-          {categories.items.map((c) => {
-            const slug = c.to.split('category=')[1]
-            const piece = pieces().find((p) => p.category === slug)
-            return (
-              <li key={c.name}>
-                <Link to={c.to} viewTransition>
-                  {(c.image || piece) && <img src={c.image || pictureOf(piece)} alt="" width="1200" height="1200" loading="lazy" />}
-                  <span><strong>{c.name}</strong><span>{c.text}</span><span className="go">{c.link}</span></span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </section>}
-      {(shown.featured || shown.highlights) && <section className="belief is-second">
-        {shown.featured && <div className="wrap">
-          <h2>{featured.title}</h2>
-          <div><p>{featured.text}</p><Go to={featured.link.to}>{featured.link.label}</Go></div>
-        </div>}
-        {shown.highlights && <><h2 className="wrap belief-why">{highlights.title}</h2><ul className="wrap">
-          {highlights.items.map((h) => <li key={h.name}><h3>{h.name}</h3><p>{h.text}</p></li>)}
-        </ul></>}
-      </section>}
-      {shown.reviews && <Reviews />}
-      {shown.closing && <section className="closing">
+    <li>
+      <Link to={to} viewTransition>
+        {(image || piece) && <img ref={ref} src={image || src} alt="" width="1200" height="1200" loading="lazy" />}
+        <span><strong>{name}</strong><span>{text}</span><span className="go">{link}</span></span>
+      </Link>
+    </li>
+  )
+}
+
+const parts = {
+  intro: () => {
+    const { intro } = site.home
+    return <div className="belief"><div className="wrap belief-two"><h2>{intro.title}</h2><div><p>{intro.text}</p><Go to={intro.link.to}>{intro.link.label}</Go></div></div></div>
+  },
+  categories: () => {
+    const { categories } = site.home
+    return (
+      <div className="rooms">
+        <div className="wrap"><h2>{categories.title}</h2></div>
+        <ul className={categories.items.length % 3 ? 'is-even' : undefined}>{categories.items.map((c, i) => <Room key={i} {...c} />)}</ul>
+      </div>
+    )
+  },
+  featured: () => {
+    const { featured } = site.home
+    return <div className="wrap belief-two"><h2>{featured.title}</h2><div><p>{featured.text}</p><Go to={featured.link.to}>{featured.link.label}</Go></div></div>
+  },
+  highlights: () => {
+    const { highlights } = site.home
+    return <><h2 className="wrap belief-why">{highlights.title}</h2><ul className="wrap">{highlights.items.map((h, i) => <li key={i}><h3>{h.name}</h3><p>{h.text}</p></li>)}</ul></>
+  },
+  closing: () => {
+    const { closing, cta } = site.home
+    return (
+      <div className={`closing${closing.image ? ' has-photo' : ''}`}>
+        {closing.image && <img src={closing.image} alt="" loading="lazy" />}
         <div className="wrap">
           <Logo />
           <h2>{closing.title}</h2>
           <p>{closing.text}</p>
           <div className="closing-keys"><Key to={cta.button.to}>{cta.button.label}</Key><Go to={closing.button.to}>{closing.button.label}</Go></div>
         </div>
-      </section>}
+      </div>
+    )
+  },
+}
+// Neighbours that share one band when they have the same background.
+const joins = { featured: 'belief', highlights: 'belief' }
+
+export default function Home() {
+  return (
+    <>
+      <title>{site.home.pageTitle}</title>
+      <meta name="description" content={site.home.meta} />
+      <Film />
+      <Sections list={placed(site.sections, 'home')} parts={parts} joins={joins} />
     </>
   )
 }

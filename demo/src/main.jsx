@@ -6,6 +6,7 @@ import '@fontsource-variable/bodoni-moda/opsz.css'
 import '@fontsource-variable/hanken-grotesk/wght.css'
 import './demo.css'
 import { loadSite, site } from '../../src/content/live.js'
+import { dress } from './look.js'
 import Shell from './Shell.jsx'
 import Home from './Home.jsx'
 import { Piece, Vault } from './Pieces.jsx'
@@ -25,6 +26,7 @@ const router = createBrowserRouter([{
 }])
 
 await loadSite()
+await dress().catch(() => {}) // without its file, a chosen font falls back to a standard one
 const { favicon } = site.settings
 if (favicon) document.querySelector('link[rel="icon"]').href = favicon
 document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())

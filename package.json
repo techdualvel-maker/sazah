@@ -11,8 +11,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/cormorant": "^6.0.2",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/ibarra-real-nova": "^5.3.1",
+    "@fontsource-variable/jost": "^6.0.1",
+    "@fontsource-variable/playfair-display": "^6.0.2",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

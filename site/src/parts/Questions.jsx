@@ -20,11 +20,11 @@ export default function Questions({ form, prefix, wrong, skip = [], rows = 4 }) 
         const common = { id, name: key, required, 'aria-invalid': wrong === key || undefined, 'aria-describedby': wrong === key ? `${prefix}-error` : undefined }
         return (
           <label key={key} htmlFor={id} className={kind === 'textarea' || kind === 'select' || key === 'name' ? 'is-wide' : undefined}>
-            <span>{label}{!required && ' (optional)'}</span>
+            <span>{label}{!required && ` ${site.labels.optional}`}</span>
             {kind === 'textarea' ? <textarea {...common} rows={rows} maxLength={limits[key]} placeholder={placeholder} />
               : kind === 'select' ? (
                 <select {...common} defaultValue="">
-                  <option value="">{placeholder || 'Select an option'}</option>
+                  <option value="">{placeholder || site.labels.choose}</option>
                   {choices[key]().map(([value, name]) => <option key={value} value={value}>{name}</option>)}
                 </select>
               ) : (

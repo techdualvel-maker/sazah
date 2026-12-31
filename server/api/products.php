@@ -13,6 +13,14 @@ function products_list(): never
     respond(array_map('product_admin', q(PRODUCT_ROWS . ' ORDER BY c.position, p.position, p.id')->fetchAll()));
 }
 
+/** The product's own 3D look, ready to store. Null when everything is left on automatic. */
+function look(mixed $value): ?string
+{
+    $look = follow($value, seed()['rules']['pieceLook'], 'look');
+    $look['colours'] = array_values(array_unique(array_filter($look['colours'], fn ($id) => $id !== '')));
+    return array_filter(['view' => $look['view'] === 'photo' ? '' : $look['view']] + $look) ? encode($look) : null;
+}
+
 function product_save(int $id): never
 {
     $data = body();
@@ -46,17 +54,18 @@ function product_save(int $id): never
         encode($details),
         $image,
         text($data, 'imageAlt', 'Photo description', 200, required: false),
-        in_array($data['tone'] ?? '', TONES, true) ? $data['tone'] : 'rose',
+        in_array($data['tone'] ?? '', TONES, true) ? $data['tone'] : ($old['tone'] ?? 'rose'),
         (int) !empty($data['featured']),
         (int) !empty($data['published']),
+        array_key_exists('look', $data) ? look($data['look']) : ($old['look'] ?? null),
     ];
     if ($old) {
         q('UPDATE products SET category_id = ?, type = ?, name = ?, summary = ?, description = ?, details = ?, image = ?, image_alt = ?,
-           tone = ?, featured = ?, published = ? WHERE id = ?', [...$values, $id]);
+           tone = ?, featured = ?, published = ?, look = ? WHERE id = ?', [...$values, $id]);
     } else {
         $last = (int) q('SELECT COALESCE(MAX(position), 0) + 1 FROM products')->fetchColumn();
-        q('INSERT INTO products (category_id, type, name, summary, description, details, image, image_alt, tone, featured, published, slug, position)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [...$values, free_slug('products', $name), $last]);
+        q('INSERT INTO products (category_id, type, name, summary, description, details, image, image_alt, tone, featured, published, look, slug, position)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [...$values, free_slug('products', $name), $last]);
         $id = (int) db()->lastInsertId();
     }
     respond(product_admin(q(PRODUCT_ROWS . ' WHERE p.id = ?', [$id])->fetch()), $old ? 200 : 201);

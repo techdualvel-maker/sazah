@@ -2,6 +2,8 @@
 // setting, and the rule its saved value must follow. tools/package.mjs hands both to the PHP side,
 // so the website, the admin and the server share one definition.
 
+import { FABRICS, MODELS } from './kinds.js'
+
 const field = (label, placeholder, show, required) => ({ label, placeholder, show, required })
 
 /** The forms and their questions, in the order they appear. `options` says where a list's choices come from. */
@@ -20,7 +22,80 @@ export const FIELDS = [
 
 export const STATUSES = [['new', 'New'], ['contacted', 'Contacted'], ['qualified', 'Qualified'], ['quoted', 'Quote Sent'], ['won', 'Won'], ['lost', 'Lost']]
 
-/** Sections of the two pages that can be moved, hidden or given another brand colour. `fixed` ones keep their place and colour. */
+/** The live design's sections: the starting order of the two pages, their backgrounds, and the empty ones SAZAH can fill in. */
+export const PARTS = {
+  home: {
+    hero: { name: 'Top of the page and the 3D film', fixed: true },
+    intro: { name: 'Introduction' },
+    categories: { name: 'Category pictures' },
+    featured: { name: 'Made to complement' },
+    highlights: { name: 'Highlights' },
+    reviews: { name: 'Google reviews' },
+    closing: { name: 'Closing band with the logo' },
+  },
+  about: {
+    top: { name: 'Top of the page', fixed: true },
+    mark: { name: 'The story behind the mark' },
+    story: { name: 'Our beginning' },
+    philosophy: { name: 'Philosophy' },
+    values: { name: 'Values' },
+    closing: { name: 'Last line and button' },
+    reviews: { name: 'Google reviews' },
+  },
+}
+export const OWN = ['own1', 'own2', 'own3', 'own4']
+for (const page of Object.values(PARTS)) OWN.forEach((id, i) => { page[id] = { name: `Your own section ${i + 1}`, own: i } })
+export const BACKS = [['dark', 'Dark'], ['light', 'Light'], ['deep', 'Glow'], ['accent', 'Gold'], ['custom', 'My own colour']]
+const part = (id, back = 'dark', show = true) => ({ id, show, back, colour: '#0a3329' })
+const spare = OWN.map((id) => part(id, 'light', false))
+
+/** Type for the headings and for reading. Each file is fetched only when it is chosen. */
+export const FACES = [
+  ['bodoni', 'Bodoni Moda', "'Bodoni Moda Variable'"], ['playfair', 'Playfair Display', "'Playfair Display Variable'"], ['cormorant', 'Cormorant', "'Cormorant Variable'"],
+  ['ibarra', 'Ibarra Real Nova', "'Ibarra Real Nova Variable'"], ['hanken', 'Hanken Grotesk', "'Hanken Grotesk Variable'"], ['jost', 'Jost', "'Jost Variable'"],
+]
+
+/** Small words around the live design that belong to no single page: [key, starting text, name in the admin, group]. A final `true` means it may be left blank. */
+export const LABELS = [
+  ['menu', 'Menu', 'Menu button on phones', 'Everywhere'],
+  ['close', 'Close', 'Close button', 'Everywhere'],
+  ['footerNote', 'The pieces shown are 3D illustrations, not photographs of SAZAH’s stock.', 'Note at the foot of every page', 'Everywhere', true],
+  ['closer', 'Take a closer look', 'Link under each piece in the 3D film', 'Home page'],
+  ['everything', 'Everything', 'Filter that shows all products', 'Products'],
+  ['soon', 'New pieces will appear here soon.', 'Shown in a category with no products', 'Products', true],
+  ['colour', 'Colour', 'Heading above hijab colours', 'Products'],
+  ['finish', 'Finish', 'Heading above jewellery finishes', 'Products'],
+  ['in', 'in', 'Word before the colour in the WhatsApp message (“… Chiffon Hijabs in Ivory”)', 'Products'],
+  ['next', 'Next:', 'Link to the next product', 'Products'],
+  ['hintSilk', 'Move up and down to run the ring along the cloth. Drag to turn it.', 'Hint beside a 3D hijab', 'Products', true],
+  ['hintTurn', 'Drag to turn it.', 'Hint beside other 3D pieces', 'Products', true],
+  ['contact', 'Contact', 'Contact link beside the support pages', 'Contact and support'],
+  ['whatsapp', 'WhatsApp', 'WhatsApp line', 'Contact and support'],
+  ['startChat', 'Start a chat', 'WhatsApp link', 'Contact and support'],
+  ['phone', 'Phone', 'Phone line', 'Contact and support'],
+  ['email', 'Email', 'Email line', 'Contact and support'],
+  ['address', 'Address', 'Address line', 'Contact and support'],
+  ['open', 'Open', 'Opening hours line', 'Contact and support'],
+  ['about', 'About', 'Before a product’s name above the form', 'Contact and support'],
+  ['contactUs', 'Contact SAZAH', 'Button under a support page', 'Contact and support'],
+  ['optional', '(optional)', 'After a question that can be skipped', 'Forms'],
+  ['choose', 'Select an option', 'First line of a list', 'Forms'],
+  ['send', 'Send Message', 'Contact form button', 'Forms'],
+  ['sending', 'Sending…', 'While a message is being sent', 'Forms'],
+  ['sendWhatsapp', 'Send on WhatsApp', 'Enquiry form button, when it continues in WhatsApp', 'Forms'],
+  ['sendEnquiry', 'Send Enquiry', 'Enquiry form button, when it does not', 'Forms'],
+  ['pressSend', 'Press send in WhatsApp', 'Heading after an enquiry continues in WhatsApp', 'Forms'],
+  ['pressSendText', 'Your enquiry is typed and ready in WhatsApp. It reaches us once you press send there.', 'Text under that heading', 'Forms', true],
+  ['openAgain', 'Open WhatsApp again', 'Button under that text', 'Forms'],
+  ['outOf', 'out of 5', 'After the rating', 'Google reviews'],
+  ['reviewCount', 'from {count} Google reviews', 'Number of reviews. {count} becomes the number', 'Google reviews'],
+  ['readReviews', 'Read all on Google', 'Link to all reviews', 'Google reviews'],
+  ['writeReview', 'Write a review', 'Link to write one', 'Google reviews'],
+]
+
+const cloth = (id, name, color, glow, edge) => ({ id, name, color, glow, edge })
+
+/** Sections of the two pages in the earlier designs. */
 export const SECTIONS = {
   home: {
     hero: { name: 'Top of the page', fixed: true },
@@ -77,6 +152,35 @@ export const settings = {
     home: [section('hero', ''), section('intro', 'ivory'), section('categories', ''), section('featured', 'ivory'), section('highlights', 'rose'), section('reviews', 'ivory'), section('closing', 'midnight')],
     about: [section('top', ''), section('story', 'ivory'), section('mark', ''), section('philosophy', 'midnight'), section('values', 'ivory'), section('reviews', 'ivory'), section('closing', 'gold')],
   },
+  /* ----- The live design ----- */
+  sections: {
+    home: [part('hero'), part('intro', 'light'), part('categories'), part('featured', 'light'), part('highlights', 'light'), part('reviews'), part('closing', 'deep'), ...spare],
+    about: [part('top'), part('mark'), part('story', 'light'), part('philosophy', 'light'), part('values'), part('closing'), part('reviews'), ...spare],
+  },
+  blocks: { items: OWN.map(() => ({ title: '', text: '', image: '', side: 'right', label: '', to: '' })) },
+  look: {
+    logo: '', logoSize: 100, artwork: '', // blank means the official files
+    background: '#061512', panel: '#0a3329', glow: '#0d4a3a', text: '#f1e8da', accent: '#e9be74', band: '#f1e8da', ink: '#14211d',
+    headings: 'bodoni', body: 'hanken', headingSize: 100, textSize: 100,
+    ring: '#f0b85c', stones: '#ffffff', shine: 100, light: 100, size: 100, turning: true,
+  },
+  // `glow` is the wall behind a hijab in that colour and `edge` the wall's far corners. Blank ones are worked out.
+  colours: {
+    cloths: [
+      cloth('ivory', 'Ivory', '#eadbc6', '#0b4a3a', '#02130f'),
+      cloth('black', 'Black', '#0d0c0e', '#8a6547', '#1a100b'),
+      cloth('navy-blue', 'Navy Blue', '#14275c', '#7a4b3a', '#140a08'),
+      cloth('royal-blue', 'Royal Blue', '#1b46b0', '#54231f', '#0f0606'),
+      cloth('emerald', 'Emerald', '#0b6a4a', '#5a1c2c', '#100508'),
+      cloth('dusty-rose', 'Dusty Rose', '#bd767e', '#54131f', '#0f0406'),
+      cloth('lavender', 'Lavender', '#8c78b8', '#2a1b4d', '#0a0716'),
+      cloth('mocha', 'Mocha', '#6f4630', '#3d5247', '#07120f'),
+      cloth('honey', 'Honey', '#a86f2c', '#0f3049', '#040d18'),
+      cloth('silver-grey', 'Silver Grey', '#8f9296', '#26364a', '#060a10'),
+    ],
+    metals: [{ id: 'gold', name: 'Gold', color: '#f0b85c' }, { id: 'rose-gold', name: 'Rose Gold', color: '#eb9a7c' }, { id: 'silver', name: 'Silver', color: '#dfe3ea' }],
+  },
+  labels: Object.fromEntries(LABELS.map(([key, text]) => [key, text])),
   contactPage: {
     pageTitle: 'Contact | SAZAH',
     meta: 'Ask SAZAH about a hijab, bracelet, neck piece or accessory. Send a message and the team will reply.',
@@ -91,6 +195,7 @@ export const settings = {
   },
   productPage: {
     button: 'Enquire about this piece',
+    action: 'whatsapp',
     more: 'Further Along the Rail',
     moving: 'A moving illustration in SAZAH’s six colours. Ask us which colours this hijab comes in.',
     drawn: 'An illustration. Photographs of the real piece will follow.',
@@ -155,8 +260,10 @@ export const settings = {
  * Rules. A `!` means it cannot be blank.
  *   text:80   one line          long:600  several lines     bool, int:1:5, pick:a|b
  *   link      /page or https    https     full address      email, colour, code:40 (letters, digits, - _)
- *   photo     a picture from Media         path    an address on this website
+ *   colour    #rrggbb          photo     a picture from Media         path    an address on this website
  */
+const one = (list) => `pick:${list.map(([id]) => id).join('|')}`
+const parts = (name) => ({ list: { id: `pick:${Object.keys(PARTS[name]).join('|')}`, show: 'bool', back: one(BACKS), colour: 'colour' }, max: Object.keys(PARTS[name]).length })
 const form = {
   button: 'text:60', doneTitle: 'text:120', doneText: 'long:400', whatsapp: 'bool', intro: 'text:200',
   fields: Object.fromEntries(FIELDS.map((f) => [f.key, { label: 'text!:80', placeholder: 'text:120', show: 'bool', required: 'bool' }])),
@@ -183,9 +290,24 @@ export const rules = {
     note: 'text:160',
   },
   layout: { home: page('home'), about: page('about') },
+  sections: { home: parts('home'), about: parts('about') },
+  blocks: { items: { list: { title: 'text:120', text: 'long:1500', image: 'photo', side: 'pick:right|left', label: 'text:60', to: 'link' }, max: OWN.length } },
+  look: {
+    logo: 'photo', logoSize: 'int:60:150', artwork: 'photo',
+    background: 'colour!', panel: 'colour!', glow: 'colour!', text: 'colour!', accent: 'colour!', band: 'colour!', ink: 'colour!',
+    headings: one(FACES), body: `pick:hanken|${FACES.map(([id]) => id).filter((id) => id !== 'hanken').join('|')}`, headingSize: 'int:70:120', textSize: 'int:90:120',
+    ring: 'colour!', stones: 'colour!', shine: 'int:0:200', light: 'int:60:140', size: 'int:60:125', turning: 'bool',
+  },
+  colours: {
+    cloths: { list: { id: 'code!:40', name: 'text!:40', color: 'colour!', glow: 'colour', edge: 'colour' }, max: 40 },
+    metals: { list: { id: 'code!:40', name: 'text!:40', color: 'colour!' }, max: 12 },
+  },
+  labels: Object.fromEntries(LABELS.map(([key, , , , blank]) => [key, blank ? 'text:300' : 'text!:80'])),
+  // One product's own look, saved with the product. Blank means "Automatic".
+  pieceLook: { model: `pick:|${MODELS.map(([id]) => id).join('|')}`, fabric: `pick:|${FABRICS.map(([id]) => id).join('|')}`, start: 'code:40', colours: { list: 'code:40', max: 40 }, wall: 'colour', view: 'pick:photo|3d' },
   contactPage: { ...seoPage, title: 'text!:120', text: 'long:600' },
   supportPage: { ...seoPage, title: 'text!:120', text: 'long:600' },
-  productPage: { button: 'text!:60', more: 'text!:80', moving: 'text:300', drawn: 'text:300' },
+  productPage: { button: 'text!:60', action: 'pick:whatsapp|form', more: 'text!:80', moving: 'text:300', drawn: 'text:300' },
   forms: { notify: 'email', doneTitle: 'text!:120', doneText: 'long:400', consent: 'long:400', items: { enquiry: form, contact: form } },
   reviews: {
     rating: 'text:4', count: 'text:10', readUrl: 'https', writeUrl: 'https', title: 'text!:120',
@@ -209,12 +331,14 @@ export function merged(base, over) {
 }
 
 /** A page's sections in their saved order. One added to the design later appears in its usual place. */
-export function arranged(saved, page) {
-  const known = settings.layout[page]
+export function arranged(saved, page, known = settings.layout[page]) {
   const kept = saved.filter((s, i) => known.some((k) => k.id === s.id) && saved.findIndex((x) => x.id === s.id) === i)
   known.forEach((k, i) => { if (!kept.some((s) => s.id === k.id)) kept.splice(i, 0, k) })
   return kept
 }
+
+/** The same for the live design. */
+export const placed = (sections, page) => arranged(sections[page], page, settings.sections[page])
 
 /** Someone must be reachable, so a form always asks for a name and needs a phone or an email. */
 export function formOf(forms, id) {

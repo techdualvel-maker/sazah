@@ -9,9 +9,15 @@ import { pieces } from './pieces.js'
 import logo from './img/logo.webp'
 
 /** The supplied logo, always whole: monogram, divider and SAZAH together. */
-export const Logo = ({ alt = 'SAZAH, Grace in Every Detail', eager }) => <img className="logo" src={logo} alt={alt} width="1600" height="383" loading={eager ? 'eager' : 'lazy'} />
-export const Go = ({ to, children }) => <Link className="go" to={to} viewTransition>{children}</Link>
-export const Key = ({ to, href, children }) => (href
+export function Logo({ alt, eager }) {
+  const own = site.look.logo // SAZAH's own upload, from the admin under Design
+  const { siteName, tagline } = site.settings
+  return <img className="logo" src={own || logo} alt={alt ?? [siteName, tagline].filter(Boolean).join(', ')} {...(own ? {} : { width: 1600, height: 383 })} loading={eager ? 'eager' : 'lazy'} />
+}
+export const Go = ({ to, children }) => (to.startsWith('/')
+  ? <Link className="go" to={to} viewTransition>{children}</Link>
+  : <a className="go" href={to} target="_blank" rel="noreferrer">{children}</a>)
+export const Key = ({ to, href = to?.startsWith('/') ? null : to, children }) => (href
   ? <a className="key" href={href} target="_blank" rel="noreferrer">{children}</a>
   : <Link className="key" to={to} viewTransition>{children}</Link>)
 
@@ -35,17 +41,18 @@ function Header() {
   const links = site.header.menu.filter((m) => m.show).map(({ to, label }) => (to.startsWith('/')
     ? <NavLink key={to} to={to} end={to === '/'} viewTransition onClick={() => menu.current?.close()}>{label}</NavLink>
     : <a key={to} href={to} target="_blank" rel="noreferrer">{label}</a>))
-  const { announcement, button } = site.header
+  const { header } = site
+  const { announcement, button } = header
   const target = button.action === 'whatsapp' ? whatsapp(site.settings.chat.message) : button.to
   if (button.show && target) links.push(target.startsWith('/') ? <Link key="button" to={target} viewTransition onClick={() => menu.current?.close()}>{button.label}</Link> : <a key="button" href={target} target="_blank" rel="noreferrer">{button.label}</a>)
   return (
-    <header className={`head${solid ? ' is-solid' : ''}`}>
+    <header className={`head${solid && site.header.sticky ? ' is-solid' : ''}${site.header.sticky ? '' : ' is-still'}${pathname === '/' || pathname.startsWith('/products/') ? ' is-over' : ''}`}>
       {announcement.show && announcement.text && <p className="head-news">{announcement.text} {announcement.label && announcement.to && <a href={announcement.to}>{announcement.label}</a>}</p>}
-      <Link to="/" viewTransition aria-label="SAZAH home"><Logo alt="" eager /></Link>
+      <Link to="/" viewTransition aria-label={`${site.settings.siteName}: ${header.menu.find((m) => m.to === '/')?.label ?? 'Home'}`}><Logo alt="" eager /></Link>
       <nav aria-label="Main">{links}</nav>
-      <button type="button" className="head-menu" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>Menu</button>
+      <button type="button" className="head-menu" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>{site.labels.menu}</button>
       <dialog className="menu" ref={menu} aria-label="Menu">
-        <div><Logo alt="" /><button type="button" onClick={() => menu.current.close()}>Close</button></div>
+        <div><Logo alt="" /><button type="button" onClick={() => menu.current.close()}>{site.labels.close}</button></div>
         <nav aria-label="Menu">{links}</nav>
       </dialog>
     </header>
@@ -70,7 +77,7 @@ function Footer() {
           {contact.address && <span>{contact.address}</span>}
           {footer.showSocial && <Social />}
         </address>
-        <p>© {new Date().getFullYear()} {settings.siteName}. {footer.note} The pieces shown are 3D illustrations, not photographs of SAZAH’s stock. Powered by <a href="https://www.dualvel.com" target="_blank" rel="noopener">DualVel</a></p>
+        <p>© {new Date().getFullYear()} {settings.siteName}. {footer.note} {site.labels.footerNote} Powered by <a href="https://www.dualvel.com" target="_blank" rel="noopener">DualVel</a></p>
       </div>
     </footer>
   )

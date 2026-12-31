@@ -5,12 +5,14 @@ The public website (React), an admin for SAZAH's team, and a small PHP and MySQL
 | Part | Where | What it does |
 | --- | --- | --- |
 | Website | `demo/` | The live design, silk drawn through a jewelled ring, live in 3D: Home, Products, About, Contact and Support pages, with WhatsApp enquiries |
-| Admin | `src/admin/`, opened at `/admin` | Dashboard, leads, lead sources, forms, pages, products and categories, media, Google reviews, SEO, header and footer, settings (contact details, team, backup) |
+| Admin | `src/admin/`, opened at `/admin` | Dashboard, leads, lead sources, forms, pages, products and categories, media, design (colours, fonts, logo, 3D, small words), Google reviews, SEO, header and footer, settings (contact details, team, backup) |
 | Previous design | `site/`, opened at `/demo` | The design that was live before, with the moving hijab. The live design shares some of its parts |
 | First design | `src/`, opened at `/first-design` | The earlier design of the same website, kept for reference |
 | Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
 
-The logo and the six brand colours are fixed in the code and cannot be changed from the admin.
+The live design takes its colours, fonts, logo, 3D ring, product colours, section order and small words from the admin
+(Design, Pages and Product Management). Their starting values and rules are in `src/content/settings.js`. The six brand
+colours of the two earlier designs are fixed in the code.
 
 ## Put it online
 
@@ -106,7 +108,7 @@ kept at `/first-design`, and it also holds the admin.
   Still pictures were captured from `demo/look.html` (open `/look.html?type=Neck+Pieces` in `npm run dev`).
 - The 2026 logo is always shown whole. `demo/src/img/logo.webp` is the supplied artwork without its silk;
   `logo-artwork.webp` is the supplied file, resized.
-- "Enquire about this piece" opens WhatsApp with the product and colour typed in. In the previous design it opens a form. Sending it opens WhatsApp with the product name and answers typed
+- "Enquire about this piece" opens WhatsApp with the product and colour typed in, or a short form (Pages, Products in the admin). In the previous design it opens a form. Sending it opens WhatsApp with the product name and answers typed
   in, and saves a copy under Leads. The number comes from Settings, Contact & social in the admin.
 - The product pictures in `site/public/pieces/` are 3D illustrations, not photographs of SAZAH's stock. A photo
   uploaded in the admin replaces the illustration for that product.
