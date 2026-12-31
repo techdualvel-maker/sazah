@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Logo from '../components/Logo.jsx'
+import { Logo } from './brand.jsx'
 import { api } from './api.js'
 
 function useAuthForm(path, onDone) {

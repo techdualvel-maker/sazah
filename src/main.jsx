@@ -37,7 +37,8 @@ const router = createBrowserRouter([
   { path: '/admin/*', lazy: () => import('./admin/index.jsx'), HydrateFallback: Blank },
 ], { basename: inAdmin ? '/' : '/first-design' }) // this design is kept at /first-design; the admin serves both
 
-if (!inAdmin) await loadSite()
+if (inAdmin) document.querySelector('meta[name="theme-color"]').content = '#061512'
+else await loadSite()
 document.querySelectorAll('[data-static]').forEach((tag) => tag.remove())
 
 createRoot(document.getElementById('root')).render(

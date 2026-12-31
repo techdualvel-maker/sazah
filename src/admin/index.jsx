@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
 import { ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, PanelTop, Search, Settings as Gear, ShoppingBag, SquarePen, Star, Waypoints } from 'lucide-react'
-import Logo from '../components/Logo.jsx'
+import { Logo } from './brand.jsx'
 import { ADMIN_FLAG } from '../content/sources.js'
 import { api, onSignedOut } from './api.js'
 import { Login, Setup } from './Auth.jsx'
@@ -17,6 +17,7 @@ import Seo from './Seo.jsx'
 import HeaderFooter from './HeaderFooter.jsx'
 import Settings from './Settings.jsx'
 import { ContentProvider, LeaveGuard } from './parts.jsx'
+import '@fontsource-variable/bodoni-moda/opsz.css'
 import './admin.css'
 
 const links = [

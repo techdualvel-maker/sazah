@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
-const MARK = '#29394D' // one measure, one colour: Midnight Blue, the website's solid colour
-// Three brand colours, each with the text colour that reads on it.
-const DEVICES = { mobile: ['Mobile', '#29394D', '#F4EBDD'], tablet: ['Tablet', '#C6A66B', '#292625'], desktop: ['Desktop', '#A65D60', '#F4EBDD'] }
+const MARK = '#E9BE74' // one measure, one colour: the website's gold
+const GROUND = '#0B211B' // the card behind the charts
+// Told apart on the dark card by everyone, colour-blind readers included. Each with the text colour that reads on it.
+const DEVICES = { mobile: ['Mobile', '#BD8A2E', '#061512'], tablet: ['Tablet', '#3B8FC4', '#061512'], desktop: ['Desktop', '#C8606B', '#061512'] }
 const number = (n) => n.toLocaleString('en-IN')
 const name = (day, long) => new Date(`${day}T12:00:00`).toLocaleDateString('en-IN', long ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' })
 
@@ -66,14 +67,14 @@ export function PerDay({ rows, measure, unit }) {
               d={`M${x(i) - bar / 2} ${y(0)}V${y(v) + 4}q0 -4 4 -4h${Math.max(0, bar - 8)}q4 0 4 4V${y(0)}z`} />
           )) : (
             <>
-              <path d={`${line}L${x(rows.length - 1)} ${y(0)}L${x(0)} ${y(0)}z`} fill="#C6A66B" opacity=".28" />
+              <path d={`${line}L${x(rows.length - 1)} ${y(0)}L${x(0)} ${y(0)}z`} fill={MARK} opacity=".16" />
               <path d={line} fill="none" stroke={MARK} strokeWidth="2" strokeLinejoin="round" />
             </>
           )}
           {shown !== null && !bars && (
             <>
               <line x1={x(shown)} x2={x(shown)} y1={top} y2={y(0)} className="axis" />
-              <circle cx={x(shown)} cy={y(values[shown])} r="5" fill={MARK} stroke="#F4EBDD" strokeWidth="2" />
+              <circle cx={x(shown)} cy={y(values[shown])} r="5" fill={MARK} stroke={GROUND} strokeWidth="2" />
             </>
           )}
         </svg>

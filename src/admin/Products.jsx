@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ExternalLink, Layers, Plus, ShoppingBag, Upload } from 'lucide-react'
 import { api, uploadPhoto } from './api.js'
+import { pictureOf } from './brand.jsx'
 import Categories from './Categories.jsx'
 import { PhotoPicker } from './Media.jsx'
 import { Card, DeleteButton, Field, Heading, Loading, Mover, SaveBar, Select, Tabs, Toggle, moved, useForm, useLoad } from './parts.jsx'
 
 const TONES = [['ivory', 'Warm Ivory'], ['gold', 'Champagne Gold'], ['midnight', 'Midnight Blue'], ['rose', 'Muted Rose'], ['burgundy', 'Soft Burgundy Red'], ['charcoal', 'Soft Charcoal']]
-const thumb = (p) => p.image || `/silk/swatch-${p.tone}.webp`
 
 /** Products and categories together; both screens need the two. */
 function useCatalogue() {
@@ -80,7 +80,7 @@ function Catalogue() {
               <ul className="a-rows">
                 {shown.map((p, i) => (
                   <li key={p.id} className="a-product">
-                    <img src={thumb(p)} alt="" width="48" height="60" loading="lazy" />
+                    <img src={pictureOf(p)} alt="" width="48" height="60" loading="lazy" />
                     <div><Link className="a-strong" to={`/admin/products/${p.id}`}>{p.name}</Link><small>{p.type}</small></div>
                     <span className="a-tags">
                       {!p.image && <em className="a-tag is-soft">Needs a photo</em>}
@@ -183,7 +183,7 @@ function Editor({ product, categories }) {
         <div className="a-grid">
           <Card title="Photo">
             <div className="a-photo">
-              <img src={thumb(v)} alt={v.image ? 'The current product photo' : ''} width="320" height="400" />
+              <img src={pictureOf(v)} alt={v.image ? 'The current product photo' : ''} width="320" height="400" />
               <div className="a-actions">
                 <label className="button is-outline is-small a-file"><Upload size={16} aria-hidden="true" />
                   {photo.busy ? 'Uploading…' : v.image ? 'Replace' : 'Upload'}
@@ -193,7 +193,7 @@ function Editor({ product, categories }) {
                 {v.image && <button type="button" className="a-link is-quiet" onClick={() => set({ image: '', imageAlt: '' })}>Remove</button>}
               </div>
               {photo.error && <p className="a-alert" role="alert">{photo.error}</p>}
-              <p className="a-hint">Portrait photos fit best (4 wide by 5 tall). Without one, the product shows a drawn illustration.</p>
+              <p className="a-hint">Portrait photos fit best (4 wide by 5 tall). Without one, the product shows the website’s 3D illustration.</p>
               {v.image && <Field label="Photo description" maxLength={200} hint="What the photo shows, for people who cannot see it and for Google." {...bind('imageAlt')} />}
               <Select label="Background colour" value={v.tone} options={TONES} onChange={(e) => set({ tone: e.target.value })} />
             </div>
