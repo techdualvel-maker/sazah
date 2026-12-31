@@ -44,13 +44,20 @@ function overview(): never
 
 /* ---------- Page wording ---------- */
 
-/** Keep exactly the fields the page has. Icons, links and tones stay as designed; only words change. */
+/** Keep exactly the fields the page has. Lists can grow and shrink; icons and tones stay as designed. */
 function conform(mixed $value, mixed $shape, string $path): mixed
 {
     if (is_array($shape)) {
+        if ($shape && array_is_list($shape) && $path !== 'home.cta.tones') {
+            $rows = array_slice(is_array($value) ? array_values($value) : [], 0, 12);
+            if ($path === 'contact.social') { // the first ones have their own icons and always stay
+                $rows = array_pad($rows, count($shape), null);
+            }
+            return array_map(fn ($row, $i) => conform($row, $shape[$i] ?? $shape[0], "$path.$i"), $rows, array_keys($rows));
+        }
         $result = [];
         foreach ($shape as $key => $inner) {
-            $fixed = in_array($key, ['to', 'icon', 'tone', 'slug'], true) || str_starts_with("$path.$key", 'contact.social.') && $key === 'label';
+            $fixed = in_array($key, ['icon', 'tone', 'slug'], true) || preg_match('~^contact\.social\.[0-2]\.label$~', "$path.$key");
             $result[$key] = $fixed
                 ? $inner
                 : conform(is_array($value) ? ($value[$key] ?? null) : null, $inner, "$path.$key");
@@ -61,8 +68,11 @@ function conform(mixed $value, mixed $shape, string $path): mixed
     if ($key === 'image') {
         return follow($value, 'photo', $path);
     }
+    if ($key === 'to') {
+        return follow($value, 'link!', $path);
+    }
     $address = $key === 'address';
-    $clean = text([$path => $value ?? ''], $path, 'This field', $address ? 300 : 600, required: !str_starts_with($path, 'contact.'), multiline: $address);
+    $clean = text([$path => $value ?? ''], $path, 'This field', $address ? 300 : 600, required: !str_starts_with($path, 'contact.'), multiline: $address || in_array($key, ['text', 'lead'], true));
     if ($clean !== '' && in_array($key, ['url', 'map'], true) && !preg_match('~^https://[^\s"<>]+$~i', $clean)) {
         throw new Problem(422, 'Start the link with https://', $path);
     }

@@ -240,6 +240,7 @@ function product_out(array $row): array
         'slug' => $row['slug'], 'name' => $row['name'], 'category' => $row['category'], 'type' => $row['type'],
         'summary' => $row['summary'], 'description' => $row['description'], 'details' => json_decode($row['details'], true) ?: [],
         'image' => $row['image'], 'imageAlt' => $row['image_alt'], 'tone' => $row['tone'], 'featured' => (bool) $row['featured'],
+        'look' => json_decode($row['look'] ?? '', true) ?: null, // null: chosen automatically from the type
     ];
 }
 
@@ -262,6 +263,13 @@ function needs_tables(): bool
             upgrade();
         } catch (Throwable $error) { // visitors still get the website; the admin will show the problem
             error_log('SAZAH upgrade: ' . $error);
+        }
+    }
+    if (!q("SHOW COLUMNS FROM products LIKE 'look'")->fetch()) { // set up before the admin controlled the live design
+        try {
+            hand_over();
+        } catch (Throwable $error) {
+            error_log('SAZAH hand over: ' . $error);
         }
     }
     return false;
@@ -302,6 +310,58 @@ function upgrade(): void
         db()->exec("INSERT IGNORE INTO media (path, name, alt, created_at) SELECT image, MIN(name), MIN(image_alt), UTC_TIMESTAMP() FROM products WHERE image LIKE '/uploads/%' GROUP BY image");
     } finally {
         q("SELECT RELEASE_LOCK('sazah_upgrade')")->fetchColumn();
+    }
+}
+
+/**
+ * Once only: writes into the database what the live design used to decide by itself, so the website looks
+ * the same but the admin now decides it. That is Malaysian Satin as a product, the order of categories,
+ * types and products, and every published product on the home page. The `look` column is added last and
+ * marks the end, so a try that is cut short starts again without harm.
+ */
+function hand_over(): void
+{
+    if (!(int) q("SELECT GET_LOCK('sazah_hand_over', 10)")->fetchColumn()) {
+        return; // another visit is doing it
+    }
+    try {
+        if (q("SHOW COLUMNS FROM products LIKE 'look'")->fetch()) {
+            return;
+        }
+        transaction(function () {
+            $first = fn (array $order, string $value) => ($at = array_search($value, $order, true)) === false ? 99 : $at;
+            $fabrics = ['Malaysian Chiffon', 'Malaysian Satin', 'Chiffon', 'Crushed', 'Malaysian Cotton'];
+            $satin = current(array_filter(seed()['items'], fn ($p) => $p['type'] === 'Malaysian Satin'));
+            $categories = categories();
+            foreach ($categories as &$c) {
+                if ($c['slug'] !== 'hijabs') {
+                    continue;
+                }
+                if (!q("SELECT 1 FROM products WHERE type = 'Malaysian Satin' AND published = 1 LIMIT 1")->fetchColumn()) {
+                    q('INSERT INTO products (slug, category_id, type, name, summary, description, details, image, image_alt, tone, featured, published, position)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 0)',
+                        [free_slug('products', $satin['slug']), $c['id'], $satin['type'], $satin['name'], $satin['summary'], '', encode($satin['details']), '', '', $satin['tone']]);
+                }
+                $c['types'] = array_values(array_unique([...$c['types'], 'Malaysian Satin']));
+                usort($c['types'], fn ($a, $b) => $first($fabrics, $a) <=> $first($fabrics, $b));
+                q('UPDATE categories SET types = ? WHERE id = ?', [encode($c['types']), $c['id']]);
+            }
+            unset($c);
+            usort($categories, fn ($a, $b) => $first(['hijabs', 'jewellery', 'accessories'], $a['slug']) <=> $first(['hijabs', 'jewellery', 'accessories'], $b['slug']));
+            $place = 0;
+            foreach ($categories as $i => $c) {
+                q('UPDATE categories SET position = ? WHERE id = ?', [$i, $c['id']]);
+                $products = q('SELECT id, type FROM products WHERE category_id = ? ORDER BY position, id', [$c['id']])->fetchAll();
+                usort($products, fn ($a, $b) => $first($c['types'], $a['type']) <=> $first($c['types'], $b['type']));
+                foreach ($products as $p) {
+                    q('UPDATE products SET position = ? WHERE id = ?', [$place++, $p['id']]);
+                }
+            }
+            q('UPDATE products SET featured = 1 WHERE published = 1');
+        });
+        db()->exec('ALTER TABLE products ADD COLUMN look TEXT NULL');
+    } finally {
+        q("SELECT RELEASE_LOCK('sazah_hand_over')")->fetchColumn();
     }
 }
 
