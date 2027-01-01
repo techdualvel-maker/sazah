@@ -74,6 +74,9 @@ function admin(string $path, string $method): never
     if ($area === 'users' && $user['role'] !== 'owner') {
         throw new Problem(403, 'Only an owner can manage the team.');
     }
+    if ($area === 'ai' && $user['role'] !== 'owner') {
+        throw new Problem(403, 'Only an owner can change the AI key.');
+    }
     if (str_starts_with($route, 'PUT content/')) {
         content_save($rest);
     }
@@ -113,6 +116,17 @@ function admin(string $path, string $method): never
         'GET media' => media_list(),
         'PUT media/#' => media_save($id),
         'DELETE media/#' => media_delete($id),
+
+        'GET inventory' => stock_list(),
+        'POST inventory' => stock_save(0),
+        'GET inventory/#' => stock_one($id),
+        'PUT inventory/#' => stock_save($id),
+        'DELETE inventory/#' => stock_delete($id),
+        'POST inventory/count' => stock_count(),
+        'PUT listings/#' => listing_save($id),
+        'POST listings/#' => listing_write($id, $user),
+        'PUT ai/key' => ai_key_save(),
+        'DELETE ai/key' => ai_key_remove(),
 
         'GET users' => users_list(),
         'POST users' => user_add(),

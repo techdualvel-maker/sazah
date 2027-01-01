@@ -70,10 +70,11 @@ function uploads_root(): string
     return rtrim($set, '/\\');
 }
 
-function db(): PDO
+/** $fresh opens a new connection, for after a long wait in which the old one may have been closed. */
+function db(bool $fresh = false): PDO
 {
     static $pdo = null;
-    if ($pdo === null) {
+    if ($pdo === null || $fresh) {
         $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', config('db_host'), (int) (config('db_port') ?: 3306), config('db_name'));
         $pdo = new PDO($dsn, (string) config('db_user'), (string) config('db_pass'), [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -270,6 +271,13 @@ function needs_tables(): bool
             hand_over();
         } catch (Throwable $error) {
             error_log('SAZAH hand over: ' . $error);
+        }
+    }
+    if (!in_array('listings', $tables, true)) { // set up before the inventory was added
+        try {
+            create_tables(); // adds only what is missing
+        } catch (Throwable $error) {
+            error_log('SAZAH inventory tables: ' . $error);
         }
     }
     return false;

@@ -162,6 +162,7 @@ function backup(array $user): never
         'products' => array_map('product_admin', q(PRODUCT_ROWS . ' ORDER BY p.id')->fetchAll()),
         'pages' => array_map('page_out', q('SELECT * FROM pages ORDER BY id')->fetchAll()),
         'leads' => array_map('lead_out', q('SELECT * FROM messages ORDER BY id')->fetchAll()),
+        'inventory' => array_map(fn ($row) => stock_out($row) + ['listings' => (object) listings_of((int) $row['id'])], q('SELECT * FROM stock ORDER BY id')->fetchAll()),
         'media' => array_map('media_out', q('SELECT * FROM media ORDER BY id')->fetchAll()),
     ]);
 }

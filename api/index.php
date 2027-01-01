@@ -9,6 +9,7 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/products.php';
 require __DIR__ . '/content.php';
 require __DIR__ . '/media.php';
+require __DIR__ . '/listings.php';
 require __DIR__ . '/leads.php';
 
 header('X-Content-Type-Options: nosniff');
