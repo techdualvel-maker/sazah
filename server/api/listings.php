@@ -5,6 +5,8 @@ declare(strict_types=1);
 
 const FACTS = ['kind' => ['What it is', 80], 'material' => ['Material', 120], 'colour' => ['Colour', 120], 'size' => ['Size', 120], 'pack' => ['In the pack', 160], 'notes' => ['Anything else', 2000]];
 const AI_MODEL = 'claude-opus-5-6';
+// Google's models with a free plan that read photos, best first. Each has its own daily free limit, so the next one takes over.
+const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
 
 function stock_out(array $row): array
 {
@@ -140,6 +142,13 @@ function listing_clean(array $platform, mixed $value): array
     return $clean;
 }
 
+/** Up to four short notes for the seller. */
+function ask_clean(mixed $lines): array
+{
+    $lines = array_filter(is_array($lines) ? $lines : [], fn ($line) => is_string($line) && mb_check_encoding($line, 'UTF-8') && trim($line) !== '');
+    return array_map(fn ($line) => mb_substr(trim($line), 0, 300), array_slice(array_values($lines), 0, 4));
+}
+
 function listing_store(int $id, array $platform, array $value, array $ask): never
 {
     $now = gmdate('Y-m-d H:i:s');
@@ -153,11 +162,11 @@ function listing_save(int $id): never
     $data = body();
     stock_row($id);
     $platform = platform_of($data);
-    $old = listings_of($id)[$platform['id']] ?? ['ask' => []];
-    listing_store($id, $platform, listing_clean($platform, $data['value'] ?? null), $old['ask']);
+    $ask = array_key_exists('ask', $data) ? ask_clean($data['ask']) : (listings_of($id)[$platform['id']]['ask'] ?? []);
+    listing_store($id, $platform, listing_clean($platform, $data['value'] ?? null), $ask);
 }
 
-/* ---------- Writing a listing with Claude ---------- */
+/* ---------- Writing a listing with AI: Google Gemini on its free plan, or Claude. Without a key the admin uses src/content/writer.js. ---------- */
 
 /** What is still wrong with a listing, in words the writer can act on. */
 function listing_faults(array $platform, array $value): array
@@ -216,29 +225,15 @@ function listing_write(int $id, array $user): never
             $facts[] = "$label: {$item['facts'][$name]}";
         }
     }
-    $content = [['type' => 'text', 'text' => "The seller's information:\n" . implode("\n", $facts) . "\n\nWrite the {$platform['name']} listing."]];
-    if ($photo) {
-        array_unshift($content, ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/jpeg', 'data' => $photo]]);
-    }
-    $request = [
-        'model' => AI_MODEL,
-        'max_tokens' => 16000,
-        'fallbacks' => 'default',
-        'output_config' => [
-            'effort' => 'medium',
-            'format' => ['type' => 'json_schema', 'schema' => [
-                'type' => 'object', 'properties' => $properties, 'required' => array_keys($properties), 'additionalProperties' => false,
-            ]],
-        ],
-        'system' => listing_brief($brand, $platform),
-        'messages' => [['role' => 'user', 'content' => $content]],
-    ];
+    $text = "The seller's information:\n" . implode("\n", $facts) . "\n\nWrite the {$platform['name']} listing.";
+    $schema = ['type' => 'object', 'properties' => $properties, 'required' => array_keys($properties), 'additionalProperties' => false];
+    $writer = is_claude($key) ? claude_writer(...) : gemini_writer(...);
+    $ask = $writer($key, listing_brief($brand, $platform), $text, $photo, $schema);
 
     $best = null;
     for ($try = 1; $try <= 2; $try++) {
         try {
-            $reply = ai_call('POST', '/v1/messages', $key, $request);
-            $made = ai_answer($reply);
+            $made = $ask($try === 1 ? null : "Please fix these and send the whole listing again:\n- " . implode("\n- ", $faults));
             $value = listing_clean($platform, $made);
         } catch (Problem $problem) {
             if ($best) {
@@ -248,14 +243,11 @@ function listing_write(int $id, array $user): never
         }
         $faults = listing_faults($platform, $value);
         if (!$best || count($faults) < count($best['faults'])) {
-            $ask = array_slice(array_filter((array) ($made['ask'] ?? []), fn ($line) => is_string($line) && trim($line) !== ''), 0, 4);
-            $best = ['value' => $value, 'faults' => $faults, 'ask' => array_map(fn ($line) => mb_substr(trim($line), 0, 200), array_values($ask))];
+            $best = ['value' => $value, 'faults' => $faults, 'ask' => ask_clean($made['ask'] ?? [])];
         }
         if (!$faults) {
             break;
         }
-        $request['messages'][] = ['role' => 'assistant', 'content' => $reply->content];
-        $request['messages'][] = ['role' => 'user', 'content' => "Please fix these and send the whole listing again:\n- " . implode("\n- ", $faults)];
     }
     db(fresh: true);
     stock_row($id); // it may have been deleted meanwhile
@@ -306,60 +298,161 @@ function photo_for_ai(string $path): string
     return base64_encode((string) ob_get_clean());
 }
 
-/* ---------- The Claude API. The key stays on the server: never sent to a browser, a page or a backup. ---------- */
+/* ---------- The key. It stays on the server: never sent to a browser, a page or a backup. ---------- */
+
+function is_claude(string $key): bool
+{
+    return str_starts_with($key, 'sk-ant-');
+}
+
+function ai_key_in_file(): string
+{
+    return trim((string) config('ai_key') ?: (string) config('anthropic_key'));
+}
 
 function ai_key(): string
 {
-    $file = trim((string) config('anthropic_key'));
-    return $file !== '' ? $file : (string) q("SELECT value FROM secrets WHERE name = 'anthropic_key'")->fetchColumn();
+    return ai_key_in_file() ?: (string) q("SELECT value FROM secrets WHERE name IN ('ai_key', 'anthropic_key') ORDER BY name LIMIT 1")->fetchColumn();
 }
 
 function ai_state(): array
 {
-    $file = trim((string) config('anthropic_key')) !== '';
     $key = ai_key();
-    return ['ready' => $key !== '', 'inFile' => $file, 'ending' => $key === '' ? '' : substr($key, -4)];
+    return ['ready' => $key !== '', 'by' => $key === '' ? '' : (is_claude($key) ? 'Claude' : 'Google Gemini'), 'inFile' => ai_key_in_file() !== '', 'ending' => $key === '' ? '' : substr($key, -4)];
 }
 
 function ai_key_save(): never
 {
     $key = text(body(), 'key', 'The key', 300);
-    if (!preg_match('/^sk-ant-[A-Za-z0-9_-]{20,}$/', $key)) {
-        throw new Problem(422, 'That does not look like a Claude API key. It starts with sk-ant-.', 'key');
+    if (!preg_match('/^[A-Za-z0-9._-]{30,}$/', $key)) {
+        throw new Problem(422, 'That does not look like a key. Copy it again with the copy button on Google’s page.', 'key');
     }
     limit('ai-key', visitor(), 15, 15, 'Too many tries. Wait 15 minutes, then try again.');
-    ai_call('GET', '/v1/models/' . AI_MODEL, $key); // free, and proves the key works
-    q("INSERT INTO secrets (name, value) VALUES ('anthropic_key', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [$key]);
+    is_claude($key) ? ai_call('/v1/models/' . AI_MODEL, $key) : gemini_call('models?pageSize=1', $key); // free, and proves the key works
+    transaction(function () use ($key) {
+        q("DELETE FROM secrets WHERE name IN ('ai_key', 'anthropic_key')");
+        q("INSERT INTO secrets (name, value) VALUES ('ai_key', ?)", [$key]);
+    });
     respond(ai_state());
 }
 
 function ai_key_remove(): never
 {
-    q("DELETE FROM secrets WHERE name = 'anthropic_key'");
+    q("DELETE FROM secrets WHERE name IN ('ai_key', 'anthropic_key')");
     respond(ai_state());
 }
 
-/** One request. Objects stay objects, because the writer's own reply is sent back to it unchanged. */
-function ai_call(string $method, string $path, string $key, ?array $data = null): object
+/* ---------- Google Gemini ---------- */
+
+/** A conversation: call it with null for the first listing, then with what to fix. */
+function gemini_writer(string $key, string $brief, string $text, ?string $photo, array $schema): Closure
+{
+    $parts = [['text' => $text]];
+    if ($photo) {
+        array_unshift($parts, ['inlineData' => ['mimeType' => 'image/jpeg', 'data' => $photo]]);
+    }
+    $request = [
+        'systemInstruction' => ['parts' => [['text' => $brief]]],
+        'contents' => [['role' => 'user', 'parts' => $parts]],
+        'generationConfig' => ['responseMimeType' => 'application/json', 'responseJsonSchema' => $schema, 'maxOutputTokens' => 16000],
+    ];
+    $models = GEMINI_MODELS;
+    return function (?string $fix) use ($key, &$request, &$models): array {
+        if ($fix !== null) {
+            $request['contents'][] = ['role' => 'user', 'parts' => [['text' => $fix]]];
+        }
+        while (true) {
+            try {
+                $reply = gemini_call("models/$models[0]:generateContent", $key, $request);
+                break;
+            } catch (Problem $problem) { // used up, retired or busy: the next model has its own free limit
+                if (!in_array($problem->status, [404, 429, 502], true) || count($models) < 2) {
+                    throw $problem;
+                }
+                array_shift($models);
+            }
+        }
+        $answer = $reply->candidates[0] ?? null;
+        $said = implode('', array_map(fn ($part) => empty($part->thought) ? ($part->text ?? '') : '', $answer->content->parts ?? []));
+        $made = ($answer->finishReason ?? '') === 'STOP' ? json_decode($said, true) : null;
+        if (!is_array($made)) {
+            throw new Problem(502, 'The AI writer did not finish. Try again.');
+        }
+        $request['contents'][] = $answer->content;
+        return $made;
+    };
+}
+
+function gemini_call(string $path, string $key, ?array $data = null): object
+{
+    [$status, $reply, $slow, $trouble] = ai_send(((string) config('gemini_url') ?: 'https://generativelanguage.googleapis.com') . "/v1beta/$path", ['x-goog-api-key: ' . $key], $data, 60);
+    if ($status === 200 && is_object($reply)) {
+        return $reply;
+    }
+    $why = (string) ($reply->error->message ?? $trouble);
+    error_log("SAZAH AI writer: Gemini $status $why");
+    throw match (true) {
+        $status === 401, $status === 403, ($reply->error->details[0]->reason ?? '') === 'API_KEY_INVALID'
+            => new Problem(422, 'Google did not accept the key. If you made it just now, wait a minute and try again. Otherwise copy it again.', 'key'),
+        $status === 429 => new Problem(429, 'Google’s free limit is used up for now. It opens again later, at the latest tomorrow.'),
+        $status === 404 => new Problem(404, 'Google’s free model has changed. Ask your developer to update it.'),
+        $slow => new Problem(504, 'The AI writer took too long. Try again.'),
+        $status >= 500, $status === 0 => new Problem(502, 'The AI writer could not be reached. Try again in a minute.'),
+        default => new Problem(422, 'The AI writer could not take this request. Try another photo, or shorten the notes.'),
+    };
+}
+
+/** One request to an AI service: [status, reply, timed out, connection trouble]. Objects stay objects, because replies are sent back unchanged. */
+function ai_send(string $url, array $headers, ?array $data, int $seconds): array
 {
     if (!function_exists('curl_init')) {
         throw new Problem(503, 'The AI writer needs the PHP "curl" extension. Turn it on in your hosting panel.');
     }
-    $body = $data ? encode($data) : null;
+    $curl = curl_init($url);
+    curl_setopt_array($curl, [
+        CURLOPT_CUSTOMREQUEST => $data ? 'POST' : 'GET',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => $data ? $seconds : 20,
+        CURLOPT_HTTPHEADER => [...$headers, 'content-type: application/json'],
+    ] + ($data ? [CURLOPT_POSTFIELDS => encode($data)] : []));
+    $text = curl_exec($curl);
+    return [(int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE), json_decode((string) $text), curl_errno($curl) === CURLE_OPERATION_TIMEDOUT, curl_error($curl)];
+}
+
+/* ---------- Claude ---------- */
+
+/** A conversation: call it with null for the first listing, then with what to fix. */
+function claude_writer(string $key, string $brief, string $text, ?string $photo, array $schema): Closure
+{
+    $content = [['type' => 'text', 'text' => $text]];
+    if ($photo) {
+        array_unshift($content, ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/jpeg', 'data' => $photo]]);
+    }
+    $request = [
+        'model' => AI_MODEL,
+        'max_tokens' => 16000,
+        'fallbacks' => 'default',
+        'output_config' => ['effort' => 'medium', 'format' => ['type' => 'json_schema', 'schema' => $schema]],
+        'system' => $brief,
+        'messages' => [['role' => 'user', 'content' => $content]],
+    ];
+    return function (?string $fix) use ($key, &$request): array {
+        if ($fix !== null) {
+            $request['messages'][] = ['role' => 'user', 'content' => $fix];
+        }
+        $reply = ai_call('/v1/messages', $key, $request);
+        $made = ai_answer($reply);
+        $request['messages'][] = ['role' => 'assistant', 'content' => $reply->content];
+        return $made;
+    };
+}
+
+function ai_call(string $path, string $key, ?array $data = null): object
+{
     for ($try = 1; ; $try++) {
-        $curl = curl_init(((string) config('anthropic_url') ?: 'https://api.anthropic.com') . $path);
-        curl_setopt_array($curl, [
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT => $data ? 120 : 20,
-            CURLOPT_HTTPHEADER => ['x-api-key: ' . $key, 'anthropic-version: 2026-10-21', 'anthropic-beta: server-side-fallback-2026-07-01', 'content-type: application/json'],
-        ] + ($body ? [CURLOPT_POSTFIELDS => $body] : []));
-        $text = curl_exec($curl);
-        $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-        $slow = curl_errno($curl) === CURLE_OPERATION_TIMEDOUT;
-        $trouble = curl_error($curl);
-        $reply = json_decode((string) $text);
+        [$status, $reply, $slow, $trouble] = ai_send(((string) config('anthropic_url') ?: 'https://api.anthropic.com') . $path,
+            ['x-api-key: ' . $key, 'anthropic-version: 2026-10-21', 'anthropic-beta: server-side-fallback-2026-07-01'], $data, 120);
         if ($status === 200 && is_object($reply)) {
             return $reply;
         }

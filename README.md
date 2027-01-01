@@ -124,11 +124,11 @@ blocks the settings, database and tool files. Admin pages are hidden from search
 ## Marketplace listings
 
 Inventory & Listings in the admin keeps stock items (photo, facts, price, pieces) and writes a listing for each
-marketplace with the Claude API. `src/content/platforms.js` holds every platform's boxes, lengths and writing
-instructions; add an entry there to add a platform. `server/api/listings.php` sends the photo and facts to Claude
-(model in `AI_MODEL`) and checks the reply against the lengths. The owner pastes an API key once under AI writer. It
-is stored in the `secrets` table, or set as `anthropic_key` in `sazah-config.php`, and is never sent to a browser or
-included in a backup.
+marketplace. `src/content/platforms.js` holds every platform's boxes, lengths and AI instructions; add an entry there
+to add a platform. Without a key, `src/content/writer.js` writes it free in the browser from the typed facts. With a
+key (pasted under AI writer), `server/api/listings.php` sends the photo and facts to Google Gemini on its free plan
+(`GEMINI_MODELS`), or to Claude if the key starts with `sk-ant-`. The key is stored in the `secrets` table, or set as
+`ai_key` in `sazah-config.php`, and is never sent to a browser or included in a backup.
 
 ## Where things are
 
