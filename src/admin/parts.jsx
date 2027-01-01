@@ -146,7 +146,7 @@ export function LeaveGuard() {
 }
 
 /** Save button and what happened. */
-export function SaveBar({ form, label = 'Save changes', children }) {
+export function SaveBar({ form, label = 'Save changes', saved = 'Saved. The website is up to date.', children }) {
   const { state, dirty } = form
   const bar = useRef(null)
   useEffect(() => {
@@ -160,7 +160,7 @@ export function SaveBar({ form, label = 'Save changes', children }) {
       {state.status === 'error' && <p className="a-alert" role="alert">{state.message}</p>}
       <button className="button" type="submit" disabled={state.status === 'saving'}>{state.status === 'saving' ? 'Saving…' : label}</button>
       {children}
-      <p role="status">{state.status === 'saved' && !dirty ? 'Saved. The website is up to date.' : dirty && state.status !== 'saving' ? 'Not saved yet' : ''}</p>
+      <p role="status">{state.status === 'saved' && !dirty ? saved : dirty && state.status !== 'saving' ? 'Not saved yet' : ''}</p>
     </div>
   )
 }

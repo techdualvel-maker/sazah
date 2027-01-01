@@ -64,6 +64,7 @@ export default function Media() {
   const { items, error, reload, setData } = useLibrary(false)
   const { saved } = useContent()
   const products = useLoad('products').data
+  const stock = useLoad('inventory').data?.items
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(false)
@@ -87,7 +88,7 @@ export default function Media() {
     setBusy(false)
   }
 
-  const uses = (item) => usesOf(item.path, saved, products) + (item.builtIn ? (products ?? []).filter((p) => !p.image && drawn(DRAWINGS[p.type]?.[0]) === item.path).length : 0)
+  const uses = (item) => usesOf(item.path, saved, products) + (stock ?? []).filter((i) => i.image === item.path).length + (item.builtIn ? (products ?? []).filter((p) => !p.image && drawn(DRAWINGS[p.type]?.[0]) === item.path).length : 0)
   const groups = {
     all: ['All pictures', () => true],
     uploaded: ['Uploaded', (i) => !i.builtIn],

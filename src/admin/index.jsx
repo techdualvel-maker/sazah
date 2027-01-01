@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
-import { ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, Palette, PanelTop, Search, Settings as Gear, ShoppingBag, SquarePen, Star, Waypoints } from 'lucide-react'
+import { Boxes, ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, Palette, PanelTop, Search, Settings as Gear, ShoppingBag, SquarePen, Star, Waypoints } from 'lucide-react'
 import { Logo } from './brand.jsx'
 import { ADMIN_FLAG } from '../content/sources.js'
 import { api, onSignedOut } from './api.js'
@@ -11,6 +11,7 @@ import Sources from './Sources.jsx'
 import Forms from './Forms.jsx'
 import { PageEditor, PageList, SupportEditor } from './Pages.jsx'
 import { ProductEditor, ProductList } from './Products.jsx'
+import { InventoryItem, InventoryList } from './Inventory.jsx'
 import Media from './Media.jsx'
 import Reviews from './Reviews.jsx'
 import Seo from './Seo.jsx'
@@ -29,6 +30,7 @@ const links = [
   ['/admin/pages', 'Pages', FileText],
   ['/admin/design', 'Design', Palette],
   ['/admin/products', 'Product Management', ShoppingBag],
+  ['/admin/inventory', 'Inventory & Listings', Boxes],
   ['/admin/media', 'Media', Images],
   ['/admin/reviews', 'Google Reviews', Star],
   ['/admin/seo', 'SEO', Search],
@@ -154,6 +156,8 @@ function Shell({ user, onSession }) {
               <Route path="pages/:page" element={<PageEditor />} />
               <Route path="products" element={<ProductList />} />
               <Route path="products/:id" element={<ProductEditor />} />
+              <Route path="inventory" element={<InventoryList user={user} />} />
+              <Route path="inventory/:id" element={<InventoryItem />} />
               <Route path="design" element={<Design />} />
               <Route path="media" element={<Media />} />
               <Route path="reviews" element={<Reviews />} />

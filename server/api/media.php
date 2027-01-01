@@ -31,6 +31,7 @@ function media_delete(int $id): never
         throw new Problem(404, 'That has already been deleted.');
     }
     if (q('SELECT 1 FROM products WHERE image = ? LIMIT 1', [$path])->fetchColumn()
+        || q('SELECT 1 FROM stock WHERE image = ? LIMIT 1', [$path])->fetchColumn()
         || q('SELECT 1 FROM content WHERE value LIKE ? LIMIT 1', ['%' . $path . '%'])->fetchColumn()) {
         throw new Problem(409, 'This picture is in use. Replace it where it appears, then delete it.');
     }

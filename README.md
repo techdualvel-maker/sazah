@@ -5,7 +5,7 @@ The public website (React), an admin for SAZAH's team, and a small PHP and MySQL
 | Part | Where | What it does |
 | --- | --- | --- |
 | Website | `demo/` | The live design, silk drawn through a jewelled ring, live in 3D: Home, Products, About, Contact and Support pages, with WhatsApp enquiries |
-| Admin | `src/admin/`, opened at `/admin` | Dashboard, leads, lead sources, forms, pages, products and categories, media, design (colours, fonts, logo, 3D, small words), Google reviews, SEO, header and footer, settings (contact details, team, backup) |
+| Admin | `src/admin/`, opened at `/admin` | Dashboard, leads, lead sources, forms, pages, products and categories, inventory with AI-written marketplace listings, media, design (colours, fonts, logo, 3D, small words), Google reviews, SEO, header and footer, settings (contact details, team, backup) |
 | Previous design | `site/`, opened at `/demo` | The design that was live before, with the moving hijab. The live design shares some of its parts |
 | First design | `src/`, opened at `/first-design` | The earlier design of the same website, kept for reference |
 | Backend | `server/` | `app.php` serves the pages with current content; `api/` stores everything in MySQL |
@@ -120,6 +120,15 @@ Passwords are stored as one-way hashes. Sign-in, setup and the contact form are 
 in the admin needs a session token, and the session cookie is HTTP-only and same-site. Uploaded photos are
 checked, redrawn as WebP and stripped of hidden data; the uploads folder cannot run scripts. `.htaccess`
 blocks the settings, database and tool files. Admin pages are hidden from search engines.
+
+## Marketplace listings
+
+Inventory & Listings in the admin keeps stock items (photo, facts, price, pieces) and writes a listing for each
+marketplace with the Claude API. `src/content/platforms.js` holds every platform's boxes, lengths and writing
+instructions; add an entry there to add a platform. `server/api/listings.php` sends the photo and facts to Claude
+(model in `AI_MODEL`) and checks the reply against the lengths. The owner pastes an API key once under AI writer. It
+is stored in the `secrets` table, or set as `anthropic_key` in `sazah-config.php`, and is never sent to a browser or
+included in a backup.
 
 ## Where things are
 

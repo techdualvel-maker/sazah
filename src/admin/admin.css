@@ -512,3 +512,30 @@ blockquote.a-message { margin: 0; padding: 16px 18px; border: 1px solid var(--ha
 .a-item > p { display: flex; justify-content: space-between; align-items: center; }
 .a-stack > .a-link, .a-items > .a-link { justify-self: start; }
 .a-ticks legend { grid-column: 1 / -1; float: none; width: 100%; }
+
+/* Inventory and marketplace listings */
+.admin .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.a-counter { display: inline-flex; align-items: center; gap: 4px; }
+.a-counter button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--edge); border-radius: 50%; color: var(--light); cursor: pointer; }
+.a-counter button:hover:not(:disabled) { border-color: var(--light); background: var(--raised); }
+.a-counter button:disabled { opacity: .35; cursor: default; }
+.a-counter b { min-width: 72px; text-align: center; font-size: 1.1875rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.a-counter b small { font-size: .8125rem; font-weight: 480; }
+.a-gap { margin-bottom: 22px; }
+.a-steps { display: grid; gap: 10px; padding-left: 1.3em; list-style: decimal; }
+.a-steps ::marker { color: var(--light); font-weight: 600; }
+.a-item-editor { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(0, 1.55fr); gap: 22px; align-items: start; }
+.a-listing-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.a-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.a-box > .button { margin-top: 30px; }
+.a-box textarea { field-sizing: content; min-height: 46px; }
+.a-boxhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.a-asks { margin-top: 6px; padding-left: 1.1em; list-style: disc; }
+.a-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px 20px; }
+.a-checks li { display: flex; gap: 9px; }
+.a-checks svg { flex: none; margin-top: 3px; color: var(--good); }
+.a-checks .is-off, .a-checks .is-off svg { color: var(--light); }
+.a-turning { animation: a-turn 1.4s linear infinite; }
+@keyframes a-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .a-turning { animation: none; } }
+@media (max-width: 1180px) { .a-item-editor { grid-template-columns: minmax(0, 1fr); } .a-item-editor > .a-card { order: -1; } }

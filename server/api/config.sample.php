@@ -27,4 +27,8 @@ return [
     // Optional: where uploaded photos are kept. Blank means a folder named sazah-uploads beside
     // this file, which a new deployment never touches.
     'uploads_dir' => '',
+
+    // Optional: the Claude API key for the listing writer. It is easier to paste it in the admin, under
+    // Inventory & Listings, AI writer. A key here is used instead of that one.
+    'anthropic_key' => '',
 ];
