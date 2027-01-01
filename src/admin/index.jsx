@@ -157,7 +157,7 @@ function Shell({ user, onSession }) {
               <Route path="products" element={<ProductList />} />
               <Route path="products/:id" element={<ProductEditor />} />
               <Route path="inventory" element={<InventoryList user={user} />} />
-              <Route path="inventory/:id" element={<InventoryItem />} />
+              <Route path="inventory/:id" element={<InventoryItem user={user} />} />
               <Route path="design" element={<Design />} />
               <Route path="media" element={<Media />} />
               <Route path="reviews" element={<Reviews />} />

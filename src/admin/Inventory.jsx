@@ -80,34 +80,41 @@ function Items({ data, setItems }) {
 
 /* ---------- Connecting the AI writer ---------- */
 
-function Writer({ ai, owner, onChange }) {
+const KeySteps = () => (
+  <ol className="a-steps">
+    <li>Open <a href="https://platform.claude.com" target="_blank" rel="noreferrer">platform.claude.com</a> and make an account. It is separate from a claude.ai subscription.</li>
+    <li>Under Billing, add some credit. You can also set a monthly limit there.</li>
+    <li>Under API keys, create a key and copy it.</li>
+    <li>Paste it here.</li>
+  </ol>
+)
+
+function KeyForm({ label = 'Claude API key', button = 'Connect', onConnect }) {
   const form = useForm({ key: '' })
   const submit = (event) => {
     event.preventDefault()
-    form.save(async ({ key }) => { onChange(await api('PUT', 'ai/key', { key: key.trim() })); return { key: '' } })
+    form.save(async ({ key }) => { onConnect(await api('PUT', 'ai/key', { key: key.trim() })); return { key: '' } })
   }
+  return (
+    <form className="a-stack" onSubmit={submit} noValidate>
+      <Field label={label} type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" path="key" form={form} value={form.values.key} onFocus={(e) => e.target.select()} onChange={(e) => form.set({ key: e.target.value })}
+        hint="Checked with Claude before it is saved." />
+      {form.state.status === 'error' && <p className="a-alert" role="alert">{form.state.message}</p>}
+      <div className="a-actions"><button className="button" disabled={!form.values.key.trim() || form.state.status === 'saving'}>{form.state.status === 'saving' ? 'Checking…' : button}</button><span role="status">{form.state.status === 'saved' && !form.dirty ? 'Connected.' : ''}</span></div>
+    </form>
+  )
+}
+
+function Writer({ ai, owner, onChange }) {
   return (
     <div className="a-two is-wide-first">
       <Card title={ai.ready ? 'The AI writer is connected' : 'Connect the AI writer'} text={ai.ready ? `Using the key that ends in ${ai.ending}.` : 'Once only. It takes about five minutes.'}
         action={ai.ready && owner && !ai.inFile && <DeleteButton what="the key" label="Disconnect" onDelete={async () => onChange(await api('DELETE', 'ai/key'))} />}>
         <div className="a-stack">
-          {!ai.ready && (
-            <ol className="a-steps">
-              <li>Open <a href="https://platform.claude.com" target="_blank" rel="noreferrer">platform.claude.com</a> and make an account. It is separate from a claude.ai subscription.</li>
-              <li>Under Billing, add some credit. You can also set a monthly limit there.</li>
-              <li>Under API keys, create a key and copy it.</li>
-              <li>Paste it here.</li>
-            </ol>
-          )}
+          {!ai.ready && <KeySteps />}
           {ai.inFile ? <p>The key is set in sazah-config.php on your hosting. Change it there.</p>
-            : !owner ? <p>Ask an owner of this admin to {ai.ready ? 'change' : 'connect'} it.</p> : (
-              <form className="a-stack" onSubmit={submit} noValidate>
-                <Field label={ai.ready ? 'Use a different key' : 'Claude API key'} type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" path="key" form={form} value={form.values.key} onFocus={(e) => e.target.select()} onChange={(e) => form.set({ key: e.target.value })}
-                  hint="Checked with Claude before it is saved." />
-                {form.state.status === 'error' && <p className="a-alert" role="alert">{form.state.message}</p>}
-                <div className="a-actions"><button className="button" disabled={!form.values.key.trim() || form.state.status === 'saving'}>{form.state.status === 'saving' ? 'Checking…' : 'Connect'}</button><span role="status">{form.state.status === 'saved' && !form.dirty ? 'Connected.' : ''}</span></div>
-              </form>
-            )}
+            : !owner ? <p>Ask an owner of this admin to {ai.ready ? 'change' : 'connect'} it.</p>
+              : <KeyForm label={ai.ready ? 'Use a different key' : undefined} onConnect={onChange} />}
         </div>
       </Card>
       <Card title="Good to know">
@@ -123,9 +130,9 @@ function Writer({ ai, owner, onChange }) {
 
 /* ---------- One item ---------- */
 
-export function InventoryItem() {
+export function InventoryItem({ user }) {
   const { id } = useParams()
-  return id === 'new' ? <NewItem /> : <SavedItem key={id} id={id} />
+  return id === 'new' ? <NewItem /> : <SavedItem key={id} id={id} owner={user.role === 'owner'} />
 }
 
 function NewItem() {
@@ -135,17 +142,19 @@ function NewItem() {
   return <Editor ai={data.ai} products={products.data ?? []} listings={{}} />
 }
 
-function SavedItem({ id }) {
+function SavedItem({ id, owner }) {
   const { data, error, reload } = useLoad(`inventory/${id}`)
   if (!data) return <><Heading eyebrow="Inventory & listings" title="Item" /><Loading error={error} reload={reload} /></>
-  return <Editor item={data.item} ai={data.ai} listings={data.listings} />
+  return <Editor item={data.item} ai={data.ai} listings={data.listings} owner={owner} />
 }
 
-function Editor({ item, ai, listings: start, products }) {
+function Editor({ item, ai: known, listings: start, products, owner }) {
   const navigate = useNavigate()
   const arriving = useLocation().state?.write // a new item, saved with "write my listings"
   const form = useForm(() => item ?? NEW)
+  const [ai, setAi] = useState(known)
   const [listings, setListings] = useState(start)
+  const unwritten = platforms.map((p) => p.id).filter((id) => !listings[id])
   const [busy, setBusy] = useState({}) // platform id: true while it is being written, or what went wrong
   const [tab, setTab] = useState(platforms[0].id)
   const { values: v, set } = form
@@ -179,7 +188,10 @@ function Editor({ item, ai, listings: start, products }) {
 
   async function submit(event) {
     event.preventDefault()
-    if (item) { store(); return }
+    if (item) {
+      if ((await store()) && ai.ready && unwritten.length === platforms.length && !working) write(unwritten)
+      return
+    }
     const thenWrite = event.nativeEvent.submitter?.value === 'write'
     let id
     if (await form.save(async (values) => { id = (await api('POST', 'inventory', { ...values, quantity: Number(values.quantity) })).item.id })) {
@@ -203,7 +215,7 @@ function Editor({ item, ai, listings: start, products }) {
       <Heading eyebrow="Inventory & listings" title={item ? item.name : 'New item'}>
         <Link className="button is-outline" to="/admin/inventory">All items</Link>
       </Heading>
-      {!ai.ready && <div className="a-grid a-gap"><Connect /></div>}
+      {!ai.ready && !item && <div className="a-grid a-gap"><Connect /></div>}
       <div className={item ? 'a-item-editor' : undefined}>
         <form onSubmit={submit} noValidate>
           <div className={item ? 'a-grid' : 'a-two'}>
@@ -258,7 +270,8 @@ function Editor({ item, ai, listings: start, products }) {
             </header>
             {platforms.map((p) => (
               <div key={p.id} hidden={p.id !== tab}>
-                <Listing key={listings[p.id]?.updatedAt ?? 'blank'} itemId={item.id} platform={p} listing={listings[p.id]} busy={busy[p.id]} ready={ai.ready}
+                <Listing key={listings[p.id]?.updatedAt ?? 'blank'} itemId={item.id} platform={p} listing={listings[p.id]} busy={busy[p.id]} ready={ai.ready} owner={owner}
+                  onConnect={(next) => { setAi(next); write(unwritten) }}
                   onWrite={() => write([p.id])} onSaved={(made) => setListings((now) => ({ ...now, [p.id]: { ...made, kept: true } }))} />
               </div>
             ))}
@@ -288,7 +301,8 @@ function WriteButton({ label, again, what, gold, disabled, onWrite }) {
 
 const blankFor = ({ fields }) => Object.fromEntries(fields.map((f) => [f.key, f.kind === 'list' ? Array(f.count).fill('') : '']))
 
-function Listing({ itemId, platform: p, listing, busy, ready, onWrite, onSaved }) {
+function Listing({ itemId, platform: p, listing, busy, ready, owner, onConnect, onWrite, onSaved }) {
+  const [byHand, setByHand] = useState(false)
   const form = useForm(() => ({ ...blankFor(p), ...listing?.value }))
   const { values: v, set } = form
   const writing = busy === true
@@ -297,6 +311,16 @@ function Listing({ itemId, platform: p, listing, busy, ready, onWrite, onSaved }
   const submit = (event) => {
     event.preventDefault()
     form.save(async (value) => { const made = await api('PUT', `listings/${itemId}`, { platform: p.id, value }); onSaved(made); return made.value })
+  }
+  if (!ready && !listing && !byHand) {
+    return (
+      <div className="a-card-body a-stack">
+        <h3>One step left: connect the AI writer</h3>
+        <p>It looks at your photo and information, then writes the title, bullet points, description and keywords for {allNames}. It needs a key once. After that, every item is written for you.</p>
+        {owner ? <><KeySteps /><KeyForm button="Connect and write my listings" onConnect={onConnect} /></> : <p>Ask an owner of this admin to connect it.</p>}
+        <div><button type="button" className="a-link is-quiet" onClick={() => setByHand(true)}>I’ll type this one myself</button></div>
+      </div>
+    )
   }
   return (
     <form className="a-card-body a-stack" onSubmit={submit} noValidate aria-busy={writing}>
